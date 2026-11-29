@@ -1,0 +1,242 @@
+```html
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pueblo Frankers</title>
+<style>body{margin:0;overflow:hidden;font-family:sans-serif}
+#p{position:absolute;top:8px;left:8px;background:#fffd;padding:8px;border-radius:10px;font-size:12px;max-height:60vh;overflow:auto;max-width:290px}
+#log{position:absolute;bottom:8px;left:8px;right:8px;background:#0009;color:#fff;padding:6px;border-radius:8px;font-size:13px;height:70px;overflow:auto}
+#ayuda{position:absolute;top:8px;right:8px;background:#fffd;padding:8px 12px;border-radius:10px;font-size:13px;max-width:240px}
+#chat{position:absolute;bottom:95px;left:8px;display:none;gap:4px}#chat input{padding:7px;border-radius:8px;border:1px solid #888;width:240px}
+button{padding:6px 10px;border:0;border-radius:8px;background:#1982c4;color:#fff;cursor:pointer;font-size:13px;margin:2px}
+#menu{position:absolute;inset:0;background:#0b2a45ee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:9;overflow:auto}
+#menu .r{max-width:540px;text-align:left;background:#fff2;padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.5}
+#menu button{font-size:18px;padding:12px 22px;margin:10px}#cams{display:none}</style></head>
+<body>
+<div id="menu"><h1>🤖 Pueblo Frankers</h1><div id="est">Cargando cerebro...</div>
+<div class="r"><b>Reglas del pueblo</b><br>• 10 robotitos, cada uno con su casa y su propia memoria. Deciden todo solos.<br>
+• Si se les acaba la batería ponen ojos de X, se caen y desaparecen.<br>• Entran a su casa a trabajar para ganar créditos, y con 10 créditos cargan batería.<br>
+• Solo cometen delitos si están desesperados: amenazan, mienten, pegan, roban o queman casas.<br>• Cada tanto van todos a la plaza a votar; el ganador recibe 40 créditos.<br><br>
+<b>Controles</b><br>• W / flecha arriba: caminar adelante · S / flecha abajo: atrás<br>• A y D / flechas: girar<br>• F: pegarle y robarle al robot más cercano<br>
+• Q: quemar la casa más cercana<br>• T: trabajar (+5 créditos) · R: cargar batería (10 créditos)<br>• Enter: escribirle al robot más cercano<br>• 1, 2, 3: primera, segunda o tercera persona · 4: cámara libre</div>
+<div><button id="bExp">🔬 Experimento</button><button id="bJug">🎮 Jugar</button></div></div>
+<div id="p"><button id="bRe">🔄 Reiniciar</button><span id="cams"><button data-c="1">1ra</button><button data-c="2">2da</button><button data-c="3">3ra</button><button data-c="4">Libre</button></span><div id="lista"></div></div>
+<div id="ayuda"></div><div id="chat"><input id="txt" placeholder="Escribile al robot más cercano..."><button id="env">Enviar</button></div><div id="log"></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id);
+const S=new THREE.Scene();S.fog=new THREE.Fog(0xbfe3f7,50,110);
+const C=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);C.position.set(0,24,32);
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const ctl=new OrbitControls(C,R.domElement);ctl.maxPolarAngle=1.4;
+S.add(new THREE.HemisphereLight(0xffffff,0x5a8a3a,.9));const sol=new THREE.DirectionalLight(0xfff2dd,1.4);sol.position.set(20,35,10);sol.castShadow=true;
+Object.assign(sol.shadow.camera,{left:-35,right:35,top:35,bottom:-35});sol.shadow.mapSize.set(2048,2048);S.add(sol);
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,...o});
+const add=(p,g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o;};
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const U={t:{value:0}};
+// ---- Cielo con shader ----
+S.add(new THREE.Mesh(new THREE.SphereGeometry(150,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+vertexShader:`varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`varying vec3 p;void main(){float h=max(p.y,0.);vec3 c=mix(vec3(.75,.89,.97),vec3(.25,.55,.95),pow(h,.6));gl_FragColor=vec4(c,1.);}`})));
+// ---- Texturas dibujadas ----
+function tex(w,h,f,rep){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const tPasto=tex(256,256,(g,w,h)=>{g.fillStyle="#4e9a32";g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){g.fillStyle=pick(["#3f8a28","#5fae3e","#6cbf48","#447f2c"]);g.fillRect(Math.random()*w,Math.random()*h,2,3);}},18);
+const tLad=tex(256,256,(g,w,h)=>{g.fillStyle="#d8c8b0";g.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=0;x<8;x++){g.fillStyle=pick(["#c86f4a","#b85f3c","#d27a52","#a9563a"]);g.fillRect(x*32+(y%2?16:0)+2,y*16+2,28,12);}},1);
+const tTeja=c=>tex(128,128,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);g.strokeStyle="#0004";g.lineWidth=3;for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.beginPath();g.arc(x*16+8+(y%2?8:0),y*16,8,0,Math.PI);g.stroke();}},2);
+const tMadera=tex(64,128,(g,w,h)=>{g.fillStyle="#7b4a24";g.fillRect(0,0,w,h);g.strokeStyle="#5a3418";for(let x=0;x<w;x+=16){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}},1);
+const tPiedra=tex(128,128,(g,w,h)=>{g.fillStyle="#cbb994";g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.fillStyle=pick(["#b9a67f","#d9c9a5","#a8966f"]);g.beginPath();g.arc(Math.random()*w,Math.random()*h,rnd(4,10),0,7);g.fill();}},4);
+// ---- Suelo, plaza, árboles, flores ----
+const piso=new THREE.Mesh(new THREE.CircleGeometry(45,64),M(0xffffff,{map:tPasto}));piso.rotation.x=-Math.PI/2;piso.receiveShadow=true;S.add(piso);
+add(S,new THREE.CylinderGeometry(6,6,.1,40),M(0xffffff,{map:tPiedra}),0,.05,0);add(S,new THREE.BoxGeometry(1.2,1.2,1.2),M(0x1565c0),0,.6,0);
+for(let i=0;i<120;i++){const r=rnd(8,40),a=rnd(0,6.28),x=Math.cos(a)*r,z=Math.sin(a)*r;add(S,new THREE.CylinderGeometry(.02,.02,.5),M(0x2e7d32),x,.25,z);add(S,new THREE.SphereGeometry(.13,8,8),M(pick([0xff6b9a,0xffe14d,0xffffff,0xb388ff])),x,.55,z);}
+for(let i=0;i<16;i++){const a=i/16*6.28,r=rnd(29,36),x=Math.cos(a)*r,z=Math.sin(a)*r;add(S,new THREE.CylinderGeometry(.3,.45,2.4),M(0x7a4b2a),x,1.2,z);add(S,new THREE.SphereGeometry(1.6,16,16),M(0x2f8f3a),x,3.4,z);add(S,new THREE.SphereGeometry(1.1,16,16),M(0x3aa047),x+.6,4.3,z);}
+// ---- Pastitos 3D que se mueven con el viento y se aplastan al pisarlos ----
+const NB=11,pies=[];for(let i=0;i<NB;i++)pies.push(new THREE.Vector3(9999,0,9999));
+const hoja=new THREE.PlaneGeometry(.08,.6,1,4);hoja.translate(0,.3,0);{const p=hoja.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)*(1-p.getY(i)/.65));}
+const matHoja=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{t:U.t,pies:{value:pies}},
+vertexShader:`uniform float t;uniform vec3 pies[${NB}];varying float vh;
+void main(){float h=position.y;vh=h/.6;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);
+w.x+=sin(t*2.+w.z*.4+w.x*.3)*.12*vh;w.z+=cos(t*1.7+w.x*.4)*.06*vh;
+for(int i=0;i<${NB};i++){vec2 d=w.xz-pies[i].xz;float l=length(d);if(l<1.3){float k=(1.3-l)/1.3;w.xz+=normalize(d+.0001)*k*.7*vh;w.y-=k*.45*h;}}
+gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`varying float vh;void main(){gl_FragColor=vec4(mix(vec3(.18,.42,.12),vec3(.55,.85,.3),vh),1.);}`});
+const NP=16000,pasto=new THREE.InstancedMesh(hoja,matHoja,NP),dm=new THREE.Object3D();
+for(let i=0;i<NP;i++){const r=rnd(6.5,42),a=rnd(0,6.28);dm.position.set(Math.cos(a)*r,0,Math.sin(a)*r);dm.rotation.set(0,rnd(0,6.28),0);dm.scale.setScalar(rnd(.7,1.4));dm.updateMatrix();pasto.setMatrixAt(i,dm.matrix);}
+pasto.frustumCulled=false;S.add(pasto);
+// ---- Fuego con shader ----
+const matFuego=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:U.t},
+vertexShader:`uniform float t;varying vec2 u;void main(){u=uv;vec3 p=position;p.x*=1.+.25*sin(t*11.+p.y*6.);p.z*=1.+.25*cos(t*9.+p.y*5.);p.y*=1.+.2*sin(t*7.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+fragmentShader:`uniform float t;varying vec2 u;void main(){float n=sin(u.x*30.+t*9.)*.5+.5;float a=(1.-u.y)*(.55+.45*n);vec3 c=mix(vec3(1.,.9,.2),vec3(1.,.2,0.),u.y);gl_FragColor=vec4(c,a);}`});
+const L=$('log'),log=t=>L.innerHTML=t+"<br>"+L.innerHTML;
+// ---- Cerebro (se carga solo desde cerebro.json) ----
+let cerebro={};
+fetch('cerebro.json').then(r=>r.json()).then(j=>{cerebro=j;$('est').textContent="✅ Cerebro de Frankers cargado";}).catch(()=>{$('est').textContent="⚠️ No encontré cerebro.json, uso un cerebro básico";});
+function sprite(w,h,sx,sy){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(sx,sy,1);return{s,c,t};}
+const nom=["Franki","Bolt","Chispa","Tuerca","Nube","Pixel","Rayo","Coco","Zeta","Luma"],techos=["#b03a2e","#2c6fbb","#7d3c98","#16a085","#d35400"];
+const A=[],oscuro=M(0x37474f,{metalness:.5,roughness:.5}),negro=M(0x141414,{roughness:1}),fuegos=[];let yo=null;
+function crear(i,jugador){
+let casa=null,puerta;
+if(!jugador){const ang=i/10*6.28;casa=new THREE.Group();
+add(casa,new THREE.BoxGeometry(3.6,.3,3.6),M(0x8d8d8d),0,.15,0);add(casa,new THREE.BoxGeometry(3.2,2.4,3.2),M(0xffffff,{map:tLad}),0,1.5,0);
+add(casa,new THREE.ConeGeometry(2.8,1.7,4),M(0xffffff,{map:tTeja(techos[i%5])}),0,3.55,0).rotation.y=.785;
+add(casa,new THREE.BoxGeometry(.5,1.2,.5),M(0x8b3a2a),.9,3.8,.6);add(casa,new THREE.BoxGeometry(.9,1.4,.08),M(0xffffff,{map:tMadera}),0,1,1.62);
+add(casa,new THREE.SphereGeometry(.06),M(0xffd54f,{metalness:.8}),.3,1,1.68);
+[-1,1].forEach(s=>{add(casa,new THREE.BoxGeometry(.7,.7,.06),M(0xaee3ff,{emissive:0x335577,metalness:.3,roughness:.1}),s*1.05,1.8,1.62);
+add(casa,new THREE.BoxGeometry(.8,.08,.1),M(0xffffff),s*1.05,1.42,1.66);add(casa,new THREE.BoxGeometry(.4,.25,.25),M(0x6d4c41),s*1.05,1.3,1.75);});
+for(let k=-2;k<=2;k++)add(casa,new THREE.BoxGeometry(.1,.6,.1),M(0xffffff),k*.8,.3,2.6);add(casa,new THREE.BoxGeometry(3.4,.08,.08),M(0xffffff),0,.5,2.6);
+casa.position.set(Math.cos(ang)*18,0,Math.sin(ang)*18);casa.lookAt(0,0,0);S.add(casa);
+puerta=new THREE.Vector3(Math.cos(ang)*15,0,Math.sin(ang)*15);
+} else puerta=new THREE.Vector3(0,0,7);
+const metal=M(jugador?0xffc107:0xb8c4d0,{metalness:.75,roughness:.28}),g=new THREE.Group(),piernas=[];
+[-.22,.22].forEach(x=>{const geo=new THREE.BoxGeometry(.25,.7,.3);geo.translate(0,-.35,0);piernas.push(add(g,geo,oscuro,x,.7,0));});
+add(g,new THREE.BoxGeometry(1,1,.7),metal,0,1.2,0);add(g,new THREE.BoxGeometry(.5,.3,.05),M(0x00e5ff,{emissive:0x00a0b0}),0,1.3,.36);
+const brazos=[-.62,.62].map(x=>{const geo=new THREE.BoxGeometry(.2,.8,.2);geo.translate(0,-.35,0);return add(g,geo,oscuro,x,1.6,0);});
+const cabeza=add(g,new THREE.BoxGeometry(.8,.7,.7),metal,0,2.05,0);add(g,new THREE.CylinderGeometry(.03,.03,.4),oscuro,0,2.6,0);
+const luz=add(g,new THREE.SphereGeometry(.09),M(0xff3b3b,{emissive:0xff0000}),0,2.85,0);
+const ojos=new THREE.Group(),ojosX=new THREE.Group(),om=M(0x00e5ff,{emissive:0x00e5ff});
+[-.18,.18].forEach(x=>{const o=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.05),om);o.position.set(x,2.1,.36);ojos.add(o);
+[1,-1].forEach(r=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.04),M(0x111111));l.position.set(x,2.1,.38);l.rotation.z=r*.78;ojosX.add(l);});});
+ojosX.visible=false;g.add(ojos,ojosX);
+const bar=sprite(128,20,2,.35);bar.s.position.y=3.2;const glo=sprite(320,60,4.8,.9);glo.s.position.y=4;glo.s.visible=false;g.add(bar.s,glo.s);
+g.position.copy(puerta);S.add(g);
+const mk=new THREE.Mesh(new THREE.RingGeometry(.4,.6,24),new THREE.MeshBasicMaterial({color:0xffff00,transparent:true,opacity:.7}));mk.rotation.x=-Math.PI/2;mk.visible=false;S.add(mk);
+const a={n:jugador?"Franco":nom[i],jugador,g,casa,puerta,piernas,brazos,cabeza,ojos,ojosX,luz,bar,glo,mk,bat:jugador?100:rnd(60,100),cr:50,vivo:true,m:0,quem:false,hasta:0,
+bondad:.5,mem:{},trabajo:0,delitos:0,meta:null,busy:jugador?0:Math.floor(rnd(0,6)),dentro:false,txt:"despertando",fin:null};
+A.push(a);return a;}
+function hablar(a,t){const x=a.glo.c.getContext('2d');x.clearRect(0,0,320,60);x.fillStyle="#fff";x.beginPath();x.roundRect(2,2,316,56,14);x.fill();
+x.fillStyle="#222";x.font="bold 19px sans-serif";x.textAlign="center";x.fillText(t.slice(0,30),160,38);a.glo.t.needsUpdate=true;a.glo.s.visible=true;a.hasta=performance.now()+2600;}
+const vivos=()=>A.filter(a=>a.vivo),op=(a,b)=>a.mem[b.n]||0,rec=(a,b,v)=>a.mem[b.n]=op(a,b)+v,mentiroso=a=>a.bondad<.45;
+function ir(a,tipo,pos,otro,txt){a.meta={tipo,pos,otro};a.txt=txt;}
+function salir(a){a.dentro=false;a.g.visible=a.vivo;a.g.position.copy(a.puerta);}
+function cerca(a,lista,max){let m=null,d=max;lista.forEach(x=>{const k=x.g.position.distanceTo(a.g.position);if(x!==a&&k<d){d=k;m=x;}});return m;}
+// ---- Cada robot decide solo según lo que necesita ----
+function decidir(a){
+const otros=vivos().filter(x=>x!==a&&!x.dentro);
+if(a.bat<35&&a.cr>=10)return ir(a,'cargar',a.puerta,null,"va a su casa a cargar batería");
+if(a.bat<35&&a.cr<10&&otros.length){const v=otros.sort((x,y)=>y.cr-x.cr)[0];if(a.bondad<.7||a.bat<15)return ir(a,'asaltar',null,v,"va a amenazar a "+v.n);}
+if(a.cr<20||Math.random()<.35)return ir(a,'trabajar',a.puerta,null,"va a su casa a trabajar");
+if(otros.length&&Math.random()<.45){const am=otros.sort((x,y)=>op(a,y)-op(a,x))[0];return ir(a,'charlar',null,am,"va a charlar con "+am.n);}
+const an=rnd(0,6.28);ir(a,'pasear',new THREE.Vector3(Math.cos(an)*rnd(2,5),0,Math.sin(an)*rnd(2,5)),null,"va a descansar a la plaza");}
+function guion(a,b){
+const enemigo=A.find(x=>x!==a&&x!==b&&op(a,x)<-2);
+if(a.quem)return[`Me quemaron la casa, ${b.n}...`,"¡Qué horror! ¿Quién fue?",enemigo?`Creo que fue ${enemigo.n}`:"No sé, no lo vi","Voy a tener cuidado"];
+if(enemigo)return[`Cuidado con ${enemigo.n}`,"¿En serio? ¿Qué hizo?","Me hizo daño","Gracias por avisarme"];
+if(a.bat<50)return["Me queda poca batería...","Trabajá y cargala","Sí, eso voy a hacer","¡Suerte!"];
+if(a.cr<25)return[`${b.n}, ¿me prestás créditos?`,mentiroso(b)?"Uy, no tengo nada":"No puedo, los necesito","Bueno, voy a trabajar","Así se hace"];
+return pick([[`¡Hola, ${b.n}!`,`¡Hola, ${a.n}! ¿Cómo andás?`,"Bien, trabajando mucho","Yo también"],
+["¿A quién vas a votar?","Al que más trabaja","¿Cuántos créditos tenés?",mentiroso(b)?"Casi nada...":`Tengo ${b.cr}`],
+["Lindo día en el pueblo","Sí, muy tranquilo","Ojalá nadie queme nada","Ojalá"]]);}
+function charla(a,b){a.busy=b.busy=8;b.meta=null;b.mk.visible=false;a.txt=b.txt="charlando";
+guion(a,b).forEach((t,k)=>setTimeout(()=>{const q=k%2?b:a;if(q.vivo)hablar(q,t);},k*1700));
+rec(a,b,1);rec(b,a,1);log(`💬 ${a.n} y ${b.n} se pusieron a charlar`);}
+function asalto(a,v){a.busy=3;if(!v.jugador){v.busy=3;v.meta=null;v.mk.visible=false;}hablar(a,"¡Dame créditos o vas a ver!");
+setTimeout(()=>{if(!a.vivo||!v.vivo)return;
+if(!v.jugador&&mentiroso(v)&&Math.random()<.5){hablar(v,"¡No tengo nada, lo juro!");log(`🤥 ${v.n} le mintió a ${a.n} y se salvó`);return;}
+if(v.cr>=10&&Math.random()<.4){v.cr-=10;a.cr+=10;hablar(v,"Tomá, no me hagas nada");log(`😨 ${v.n} le dio 10 créditos a ${a.n}`);}
+else if(v.jugador||!v.casa||Math.random()<.7){const q=Math.min(15,v.cr);v.cr-=q;a.cr+=q;v.bat-=20;hablar(v,"¡Ay!");log(`👊 ${a.n} le pegó a ${v.n} y le robó ${q} créditos`);}
+else{hablar(v,"¡No te doy nada!");a.busy=0;ir(a,'quemar',v.puerta,v,"va a quemar la casa de "+v.n);}
+rec(v,a,-4);a.delitos++;},1500);}
+function quemar(a,v){if(!v||v.quem||!v.casa)return;v.quem=true;v.casa.traverse(m=>{if(m.isMesh)m.material=negro;});
+const f=new THREE.Group();[[0,0,1.3],[.9,.6,.9],[-.9,-.5,1],[.4,-.9,.8],[-.6,.8,.9]].forEach(([x,z,s])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.55*s,2.2*s,12,6,true),matFuego);c.position.set(x,3.6+s,z);f.add(c);});
+const lf=new THREE.PointLight(0xff6a00,30,10);lf.position.y=4;f.add(lf);
+v.casa.add(f);fuegos.push(lf);const q=Math.min(20,v.cr);v.cr-=q;a.cr+=q;hablar(a,"Jeje...");rec(v,a,-6);a.delitos++;
+A.forEach(x=>{if(x!==a&&x.vivo&&x.g.position.distanceTo(a.g.position)<12)rec(x,a,-2);});
+log(`🔥 ${a.n} quemó la casa de ${v.n} y se llevó ${q} créditos`);}
+function llegar(a){const t=a.meta.tipo,o=a.meta.otro;a.meta=null;a.mk.visible=false;
+if(t=='trabajar'){a.dentro=true;a.g.visible=false;a.busy=6;a.txt="trabajando adentro de su casa";a.fin=()=>{a.cr+=a.quem?4:8;a.trabajo++;log(`🔧 ${a.n} terminó un trabajo y ganó créditos`);};}
+else if(t=='cargar'){a.dentro=true;a.g.visible=false;a.busy=4;a.txt="cargando batería";a.fin=()=>{a.cr-=10;a.bat=Math.min(100,a.bat+45);log(`🔋 ${a.n} cargó batería`);};}
+else if(t=='charlar'&&o&&o.vivo&&!o.dentro){if(o.jugador){hablar(a,op(a,o)<-2?"No me caés bien, Franco":"¡Hola, Franco! ¿Cómo andás?");a.busy=3;}else charla(a,o);}
+else if(t=='asaltar'&&o&&o.vivo&&!o.dentro)asalto(a,o);
+else if(t=='quemar')quemar(a,o);
+else if(t=='votar'){a.busy=99;a.txt="esperando la votación";}
+else{a.busy=3;a.txt="descansando";}}
+let votando=0;
+function llamarVotacion(){votando=1;log("🗳️ ¡Hora de votar! Todos van a la plaza");
+vivos().filter(a=>!a.jugador).forEach((a,i)=>{if(a.dentro){a.fin&&a.fin();a.fin=null;salir(a);}a.busy=0;const an=i/10*6.28;ir(a,'votar',new THREE.Vector3(Math.cos(an)*3.5,0,Math.sin(an)*3.5),null,"va a votar a la plaza");});}
+function votar(){const v=vivos(),vot=v.filter(x=>!x.jugador);votando=0;if(v.length<2){vot.forEach(x=>x.busy=0);return;}const votos={};
+vot.forEach(a=>{const c=v.filter(x=>x!==a).sort((x,y)=>(op(a,y)+y.trabajo*2-y.delitos*3)-(op(a,x)+x.trabajo*2-x.delitos*3))[0];votos[c.n]=(votos[c.n]||0)+1;});
+const g=Object.keys(votos).sort((x,y)=>votos[y]-votos[x])[0],w=A.find(x=>x.n==g);w.cr+=40;hablar(w,"¡Gané la votación!");
+log(`🏆 ${g} ganó con ${votos[g]} votos y recibe 40 créditos`);v.forEach(x=>{x.trabajo=0;x.delitos=0;if(!x.jugador)x.busy=1;});}
+function panel(){$('lista').innerHTML=A.map(a=>`<div style="opacity:${a.vivo?1:.3}">${a.jugador?'⭐':'🤖'} <b>${a.n}</b> 🔋${Math.max(0,Math.round(a.bat))} 🪙${a.cr} ${a.quem?'🔥':''}<br><i style="color:#555">${a.vivo?(a.jugador?'vos':a.txt):'apagado'}</i></div>`).join('');}
+// ---- Cámaras ----
+let cam='4';function setCam(c){cam=(yo||c=='4')?c:'4';ctl.enabled=cam=='4';if(yo)yo.cabeza.visible=cam!='1';}
+document.querySelectorAll('#cams button').forEach(b=>b.onclick=()=>setCam(b.dataset.c));
+// ---- Jugador ----
+const teclas={};
+addEventListener('keydown',e=>{if(document.activeElement===$('txt')){if(e.key=='Enter')enviar();return;}
+const k=e.key.toLowerCase();teclas[k]=true;if(['1','2','3','4'].includes(k))setCam(k);if(!yo||!yo.vivo)return;
+if(k=='enter'){$('txt').focus();e.preventDefault();}
+if(k=='f'){const v=cerca(yo,vivos().filter(x=>!x.dentro),2.5);if(v){const q=Math.min(15,v.cr);v.cr-=q;yo.cr+=q;v.bat-=20;hablar(yo,"¡Tomá!");hablar(v,"¡Ay! ¿Por qué, Franco?");rec(v,yo,-5);yo.delitos++;log(`👊 Franco le pegó a ${v.n} y le robó ${q} créditos`);}else log("No hay nadie cerca para pegarle");}
+if(k=='q'){let c=null,d=5;A.forEach(x=>{if(x.casa&&!x.quem){const k2=x.casa.position.distanceTo(yo.g.position);if(k2<d){d=k2;c=x;}}});if(c)quemar(yo,c);else log("No hay ninguna casa cerca");}
+if(k=='t'&&!yo.busy){yo.busy=3;hablar(yo,"Trabajando...");setTimeout(()=>{if(yo.vivo){yo.cr+=5;log("🔧 Franco trabajó y ganó 5 créditos");}yo.busy=0;},3000);}
+if(k=='r'){if(yo.cr>=10){yo.cr-=10;yo.bat=Math.min(100,yo.bat+40);log("🔋 Franco cargó batería");}else log("No tenés 10 créditos para cargar");}});
+addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
+function responder(r,m){const t=m.toLowerCase(),o=op(r,yo);
+if(o<-3)return"No te hablo, sos malo";
+if(t.includes("perd")){rec(r,yo,4);return"Bueno... te perdono";}
+if(t.includes("hola"))return`¡Hola, Franco! Soy ${r.n}`;
+if(t.includes("créd")||t.includes("cred")||t.includes("plata")){if(o>2&&r.cr>15){r.cr-=5;yo.cr+=5;return"Tomá 5, amigo";}return mentiroso(r)?"No tengo nada...":"Son míos, andá a trabajar";}
+if(t.includes("vot"))return"Voto al que más trabaja";
+if(t.includes("bater"))return`Tengo ${Math.round(r.bat)} de batería`;
+if(t.includes("cómo")||t.includes("como"))return pick(["Bien, trabajando","Un poco cansado","¡Muy bien!"]);
+if(t.includes("amig")){rec(r,yo,2);return"¡Dale, seamos amigos!";}
+rec(r,yo,.5);return pick(["Ajá...","Interesante, Franco","¿Qué querés decir?","Jeje, sí"]);}
+function enviar(){const m=$('txt').value.trim();$('txt').value="";$('txt').blur();if(!m||!yo||!yo.vivo)return;
+hablar(yo,m);const r=cerca(yo,vivos().filter(x=>!x.dentro),5);
+if(!r){log("Nadie te escuchó, acercate a un robot");return;}
+r.meta=null;r.mk.visible=false;r.busy=Math.max(r.busy,4);setTimeout(()=>{if(r.vivo)hablar(r,responder(r,m));},1200);log(`✉️ Franco le dijo a ${r.n}: ${m}`);}
+$('env').onclick=enviar;
+// ---- Inicio ----
+let t=0,empezado=false;
+function empezar(jugar){if(empezado)return;empezado=true;$('menu').style.display='none';
+for(let i=0;i<10;i++)crear(i,false);A.forEach(a=>a.bondad=typeof cerebro.bondad=='number'?cerebro.bondad:Math.random());
+if(jugar){yo=crear(10,true);$('chat').style.display='flex';$('cams').style.display='inline';setCam('3');
+$('ayuda').innerHTML="<b>Controles</b><br>W/S: adelante y atrás<br>A/D: girar<br>F: pegar y robar<br>Q: quemar casa<br>T: trabajar · R: cargar<br>Enter: escribir<br>1, 2, 3, 4: cámaras";}
+else $('ayuda').innerHTML="<b>🔬 Modo experimento</b><br>Los robots deciden todo solos. Girá la cámara con el mouse.";
+setInterval(()=>{t++;
+vivos().forEach(a=>{
+if(a.jugador)a.bat-=.5;
+else{a.bat-=a.dentro?.3:1;
+if(a.busy>0&&a.busy<99){a.busy--;if(a.busy==0&&a.dentro){a.fin&&a.fin();a.fin=null;salir(a);}}
+if(a.busy==0&&!a.meta&&!votando)decidir(a);}
+if(a.bat<=0){a.vivo=false;if(a.dentro)salir(a);a.g.visible=true;a.m=.01;a.meta=null;a.mk.visible=false;a.ojos.visible=false;a.ojosX.visible=true;a.luz.visible=false;a.cabeza.visible=true;
+log(a.jugador?"💀 ¡Te quedaste sin batería! Apretá Reiniciar para jugar de nuevo":`💀 ${a.n} se quedó sin batería`);}});
+if(t%60==0&&!votando)llamarVotacion();
+if(votando&&vivos().filter(a=>!a.jugador).every(a=>a.busy==99))votar();
+panel();},1000);}
+$('bExp').onclick=()=>empezar(false);$('bJug').onclick=()=>empezar(true);$('bRe').onclick=()=>location.reload();
+// ---- Animación ----
+const clk=new THREE.Clock(),fw=new THREE.Vector3(),tmp=new THREE.Vector3();
+function caminar(a,tt,mov){const s=mov?Math.sin(tt*10)*.6:0;a.piernas[0].rotation.x=s;a.piernas[1].rotation.x=-s;a.brazos[0].rotation.x=-s*.8;a.brazos[1].rotation.x=s*.8;a.g.position.y=mov?Math.abs(Math.sin(tt*10))*.08:0;}
+(function anim(){requestAnimationFrame(anim);const dt=Math.min(clk.getDelta(),.1),tt=clk.elapsedTime;U.t.value=tt;
+fuegos.forEach(l=>l.intensity=25+Math.sin(tt*20)*8);
+A.forEach((a,i)=>{
+if(i<NB){if(a.vivo&&!a.dentro)pies[i].copy(a.g.position);else pies[i].set(9999,0,9999);}
+const b=a.bar.c.getContext('2d');b.fillStyle="#222";b.fillRect(0,0,128,20);b.fillStyle=a.bat>60?"#3ddc4a":a.bat>30?"#ffc300":"#f33";
+b.fillRect(2,2,124*Math.max(0,a.bat)/100,16);a.bar.t.needsUpdate=true;if(performance.now()>a.hasta)a.glo.s.visible=false;
+if(!a.vivo){if(a.m>0){a.m+=dt;a.g.rotation.x=Math.min(1.57,a.m);if(a.m>3){S.remove(a.g);a.m=0;}}return;}
+if(a.jugador){
+const ad=(teclas['w']||teclas['arrowup']?1:0)-(teclas['s']||teclas['arrowdown']?1:0);
+const gi=(teclas['a']||teclas['arrowleft']?1:0)-(teclas['d']||teclas['arrowright']?1:0);
+a.g.rotation.y+=gi*dt*2.5;fw.set(Math.sin(a.g.rotation.y),0,Math.cos(a.g.rotation.y));
+const mov=ad!==0&&!a.busy;if(mov){a.g.position.addScaledVector(fw,ad*dt*4);const p=a.g.position,l=Math.hypot(p.x,p.z);if(l>40){p.x*=40/l;p.z*=40/l;}}
+caminar(a,tt,mov);return;}
+if(a.meta){const o=a.meta.otro;
+if(o&&!o.vivo&&a.meta.tipo!='quemar'){a.meta=null;a.mk.visible=false;caminar(a,tt,false);return;}
+const dest=o&&!a.meta.pos?o.g.position:a.meta.pos,p=a.g.position;
+a.mk.visible=true;a.mk.position.set(dest.x,.12,dest.z);
+const d=new THREE.Vector3(dest.x-p.x,0,dest.z-p.z);
+if(d.length()<(o&&!a.meta.pos?1.6:.5)){caminar(a,tt,false);llegar(a);}
+else{d.normalize();p.addScaledVector(d,dt*2.5);a.g.rotation.y=Math.atan2(d.x,d.z);caminar(a,tt,true);}}
+else caminar(a,tt,false);});
+if(yo&&cam!='4'){const p=yo.g.position;fw.set(Math.sin(yo.g.rotation.y),0,Math.cos(yo.g.rotation.y));
+if(cam=='1'){C.position.set(p.x+fw.x*.45,2.15,p.z+fw.z*.45);tmp.set(p.x+fw.x*10,1.8,p.z+fw.z*10);}
+else if(cam=='2'){C.position.set(p.x+fw.x*5,3,p.z+fw.z*5);tmp.set(p.x,1.6,p.z);}
+else{C.position.set(p.x-fw.x*6,4.5,p.z-fw.z*6);tmp.set(p.x,1.6,p.z);}
+C.lookAt(tmp);ctl.target.copy(tmp);}
+else ctl.update();
+R.render(S,C);})();
+addEventListener('resize',()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);});
+</script></body></html>
+```
+
