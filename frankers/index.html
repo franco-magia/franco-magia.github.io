@@ -3847,6 +3847,7 @@ function modoLlamada(m) { $("#pantallaLlamada").dataset.modo = m; } // escuchand
    Duran menos de 2 segundos y vuelven a "normal". Escuchando, hablando, buscando, dibujando
    y usando la compu duran mientras Frankers lo está haciendo. */
 // Cada mano es un emoji de UNA mano, y va donde corresponde para hacer la pose (la cara mide 150 × 150):
+  
 // [emoji, izquierda, arriba, giro, espejo]. "espejo" da vuelta la mano para que la de la derecha quede igual que la de la izquierda.
 // "sonido": lo que dice con su voz (así suena real, como una persona).
 const EMOCIONES = {
@@ -4261,23 +4262,18 @@ $("#entrada").focus();
 </body>
 </html>
 ```html
-<a href="/Frankers/experimento.html" class="btn-exp">🧪 Experimentos</a>
-<style>
-.btn-exp{
-display:inline-block;
-padding:8px 16px;
-border-radius:999px;
-font-size:16px;
-font-family:sans-serif;
-color:#fff;
-text-decoration:none;
-background:linear-gradient(90deg,#5ecbff,#ff8fc8,#9b5de5);
-box-shadow:0 2px 6px #0003;
-transition:transform .2s, box-shadow .2s;
-}
-.btn-exp:hover{
-transform:scale(1.08);
-box-shadow:0 4px 12px #9b5de588;
-}
-</style>
+```html
+<script>
+window.addEventListener('load',function(){
+var ref=[...document.querySelectorAll('button')].find(function(b){return b.textContent.indexOf('Mi compu')>-1;});
+if(!ref)return;
+var b=ref.cloneNode(true);
+b.removeAttribute('onclick');
+b.id='btnExperimento';
+b.title='Ver el experimento de los Frankers';
+b.innerHTML='🧪 <span class="txt">Experimentos</span>';
+b.onclick=function(){location.href='experimento.html';};
+ref.parentNode.appendChild(b);
+});
+</script>
 ```
