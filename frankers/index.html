@@ -4277,3 +4277,11 @@ ref.parentNode.appendChild(b);
 });
 </script>
 ```
+<script>
+window.addEventListener('load',function(){
+  var b=document.getElementById('btnExperimento');
+  if(!b)return;
+  var bus=[...b.parentNode.children].find(function(x){return x!==b&&x.textContent.indexOf('Buscar')>-1;});
+  if(bus)b.parentNode.insertBefore(b,bus);
+});
+</script>
