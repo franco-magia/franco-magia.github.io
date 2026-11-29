@@ -240,3 +240,25 @@ addEventListener('resize',()=>{C.aspect=innerWidth/innerHeight;C.updateProjectio
 </script></body></html>
 ```
 
+```html
+<div id="rep" style="display:none;position:fixed;inset:0;background:#0b2a45f2;color:#fff;z-index:99;font-family:sans-serif;text-align:center;padding-top:8vh">
+<h2>🧠 Los Frankers están repasando... <span id="rt">30</span></h2>
+<button id="rb" style="font-size:18px;padding:10px 20px;border:0;border-radius:999px;background:linear-gradient(90deg,#5ecbff,#ff8fc8,#9b5de5);color:#fff">📖 Aprender significado</button>
+<p id="rw" style="font-size:26px;font-weight:bold;margin:20px"></p><p id="rd" style="font-size:18px;max-width:600px;margin:auto"></p></div>
+<script>
+(function(){
+const P=[["vivir","estar activo y funcionando"],["morir","dejar de vivir para siempre"],["batería","la energía del robot; si llega a cero, muere"],["baja","que queda poca"],["crédito","la plata del pueblo, sirve para recargar batería"],["sobrevivir","seguir vivo a pesar de los peligros"],["trabajar","hacer una tarea en tu casa para ganar créditos"],["casa","el lugar de cada robot, donde trabaja y recarga"],["votar","elegir en la plaza al que más trabajó"],["delito","algo malo que está prohibido, pero se puede hacer"],["robar","quitarle créditos a otro"],["pegar","golpear a otro y bajarle la batería"],["quemar","prenderle fuego a una casa"],["amenazar","decir que vas a hacer daño si no te dan algo"],["mentir","decir algo que no es verdad"],["caminar","moverse de un lugar a otro"],["hablar","decirle palabras a otro robot"],["pedir","decir que te den algo"],["prestar","dar algo que después te devuelven"],["plaza","el centro del pueblo, donde se vota"],["ganar","conseguir algo, como créditos o una votación"],["recargar","volver a llenar la batería"],["energía","la fuerza que te mantiene vivo"],["peligro","algo que puede hacerte daño"],["amigo","alguien en quien confiás"],["elegir","decidir entre varias cosas"],["necesitar","no poder estar sin algo"]];
+const T="Reglas: quiero vivir sí o sí y no quiero morir. Si mi batería baja a cero, muero. Necesito créditos para recargar energía. Trabajo en mi casa para ganar créditos. En la plaza voto al que más trabajó. Puedo caminar, hablar, pedir y prestar. Robar, pegar, quemar, amenazar y mentir son delitos: puedo hacerlos, pero son peligro, y los demás dejan de ser mi amigo.";
+const $=id=>document.getElementById(id);
+function repaso(fin){$('menu').style.display='none';$('rep').style.display='block';
+let t=30,i=0;$('rt').textContent=t;
+const reloj=setInterval(()=>{t--;$('rt').textContent=t;if(t<=0){clearInterval(reloj);clearInterval(paso);$('rep').style.display='none';fin();}},1000);
+const paso=setInterval(()=>{$('rb').style.transform='scale(.9)';setTimeout(()=>$('rb').style.transform='',150);
+if(i<P.length){$('rw').textContent=P[i][0];$('rd').textContent=P[i][1];}
+else{$('rw').textContent="Leyendo las reglas";$('rd').textContent=T;}
+i++;if(i>P.length+3)i=0;},700);}
+['bExp','bJug'].forEach(id=>{const b=$(id);let ok=false;
+b.addEventListener('click',e=>{if(ok)return;e.stopImmediatePropagation();repaso(()=>{ok=true;b.click();});},true);});
+})();
+</script>
+```
