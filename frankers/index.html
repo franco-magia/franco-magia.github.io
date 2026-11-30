@@ -4284,3 +4284,27 @@ window.addEventListener('load',function(){
   if(bus)b.parentNode.insertBefore(b,bus);
 });
 </script>
+
+```html
+<script>
+(function () {
+var boton = document.createElement('button');
+boton.textContent = 'Cargar cerebro de Frankers';
+var entrada = document.createElement('input');
+entrada.type = 'file';
+entrada.style.display = 'none';
+boton.onclick = function () { entrada.click(); };
+entrada.onchange = function () {
+var lector = new FileReader();
+lector.onload = function () {
+localStorage.setItem('frankersCerebro', lector.result);
+alert('Cerebro cargado');
+};
+lector.readAsText(entrada.files[0]);
+};
+var destino = document.getElementById('experimentos') || document.body;
+destino.appendChild(boton);
+destino.appendChild(entrada);
+})();
+</script>
+```
