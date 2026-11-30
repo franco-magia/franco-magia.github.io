@@ -4308,3 +4308,50 @@ destino.appendChild(entrada);
 })();
 </script>
 ```
+```html
+<script>
+(function () {
+// 1. Sacar el botón gigante que pegamos antes
+var viejo = Array.from(document.querySelectorAll('button')).find(function (b) {
+return b.textContent.trim() === 'Cargar cerebro de Frankers';
+});
+if (viejo) viejo.remove();
+
+// 2. Buscar el botón de descargar para copiarle el estilo
+var modelo = Array.from(document.querySelectorAll('button')).find(function (b) {
+return b.textContent.toLowerCase().indexOf('descargar') !== -1;
+});
+
+// 3. Crear el botón nuevo, chico y con el mismo estilo
+var boton = document.createElement('button');
+boton.textContent = 'Cargar cerebro';
+if (modelo) {
+boton.className = modelo.className;
+boton.style.cssText = modelo.style.cssText;
+}
+boton.style.width = 'auto';
+boton.style.height = 'auto';
+boton.style.display = 'inline-block';
+boton.style.margin = '6px';
+
+// 4. Selector de archivo escondido
+var entrada = document.createElement('input');
+entrada.type = 'file';
+entrada.style.display = 'none';
+boton.onclick = function () { entrada.click(); };
+entrada.onchange = function () {
+var lector = new FileReader();
+lector.onload = function () {
+localStorage.setItem('frankersCerebro', lector.result);
+alert('Cerebro cargado');
+};
+lector.readAsText(entrada.files[0]);
+};
+
+// 5. Ponerlo dentro de experimentos
+var destino = document.getElementById('experimentos') || modelo && modelo.parentNode || document.body;
+destino.appendChild(boton);
+destino.appendChild(entrada);
+})();
+</script>
+```
