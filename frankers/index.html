@@ -4513,40 +4513,5 @@ return { texto: corregida, valida: window.ordenValido(corregida) };
 </script>
 ```
 
-  ```html
-<script>
-(function () {
-var CLAVE = 'frankersPalabrasRespaldo';
-
-function leer() {
-try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; }
-catch (e) { return {}; }
-}
-function guardar(obj) {
-localStorage.setItem(CLAVE, JSON.stringify(obj));
-}
-
-// Al tocar "Añadir", anota la palabra y su significado
-document.addEventListener('click', function (e) {
-var b = e.target.closest('button');
-if (!b || b.textContent.trim() !== 'Añadir') return;
-
-// Busca la fila o tarjeta donde está el botón
-var fila = b.closest('li, tr, div') || b.parentNode;
-var texto = (fila.innerText || '').replace('Añadir', '').trim();
-if (!texto) return;
-
-var palabra = texto.split(/\s+/)[0].toLowerCase().replace(/[^a-záéíóúñü]/g, '');
-if (!palabra) return;
-
-var datos = leer();
-datos[palabra] = texto;
-guardar(datos);
-});
-
-// Función para ver lo guardado desde la consola
-window.verPalabrasGuardadas = function () { return leer(); };
-})();
-</script>
-```
+ 
 
