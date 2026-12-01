@@ -4455,63 +4455,6 @@ if (!/[.!?]$/.test(frase)) frase += '.';
 return frase;
 };
 
-  ```html
-<script>
-(function () {
-// Observa la página y pule los mensajes nuevos de Frankers
-var yaPulidos = new WeakSet();
-
-function pulir(nodo) {
-if (!nodo || nodo.nodeType !== 3) return;
-var original = nodo.nodeValue;
-if (!original || original.trim().length < 3) return;
-if (yaPulidos.has(nodo)) return;
-if (!window.pulirRespuesta) return;
-var r = window.pulirRespuesta(original.trim());
-yaPulidos.add(nodo);
-if (r.texto !== original.trim()) nodo.nodeValue = r.texto;
-}
-
-var observador = new MutationObserver(function (cambios) {
-cambios.forEach(function (c) {
-c.addedNodes.forEach(function (n) {
-if (n.nodeType === 3) pulir(n);
-else if (n.querySelectorAll) {
-var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
-var t;
-while ((t = w.nextNode())) pulir(t);
-}
-});
-});
-});
-
-observador.observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-```
-
-// Revisa el orden: artículo seguido de verbo o de otro artículo no tiene sentido
-window.ordenValido = function (texto) {
-if (!window.analizarOracion) return true;
-var r = window.analizarOracion(texto);
-var p = r.palabras;
-for (var i = 0; i < p.length - 1; i++) {
-if (p[i].tipo === 'articulo' &&
-(p[i + 1].tipo === 'articulo' || p[i + 1].tipo === 'conjuncion')) return false;
-if (p[i].tipo === 'conjuncion' && p[i + 1].tipo === 'conjuncion') return false;
-}
-if (!r.verbo) return false;
-return true;
-};
-
-// Función para usar antes de que Frankers responda
-window.pulirRespuesta = function (texto) {
-var corregida = window.corregirOrtografia(texto);
-return { texto: corregida, valida: window.ordenValido(corregida) };
-};
-})();
-</script>
-```
-
+  
  
 
