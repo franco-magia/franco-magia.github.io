@@ -4355,3 +4355,161 @@ destino.appendChild(entrada);
 })();
 </script>
 
+```html
+<script>
+(function () {
+var VERBOS_FIN = ['ar','er','ir','ando','iendo','ado','ido'];
+var CONJUNCIONES = ['y','o','pero','que','porque','si'];
+var ARTICULOS = ['el','la','los','las','un','una','unos','unas'];
+var PRONOMBRES = ['yo','vos','tu','tú','él','ella','nosotros','ellos','ellas','usted'];
+var COLECTIVOS = ['gente','grupo','equipo','familia','pueblo','multitud','banda'];
+var cache = {};
+
+function tipo(p) {
+if (cache[p]) return cache[p];
+var t = 'otro';
+if (ARTICULOS.indexOf(p) > -1) t = 'articulo';
+else if (PRONOMBRES.indexOf(p) > -1) t = 'pronombre';
+else if (CONJUNCIONES.indexOf(p) > -1) t = 'conjuncion';
+else if (COLECTIVOS.indexOf(p) > -1) t = 'sustantivo colectivo';
+else if (/(o|as|a|amos|an|es|e|emos|en|imos|í|ó|é)$/.test(p) && p.length > 3) t = 'posible verbo';
+cache[p] = t;
+return t;
+}
+
+
+}
+})();
+</script>
+```
+
+<script>
+(function () {
+  var DESINENCIAS = [
+    'aremos','eremos','iremos','abamos','ábamos','arían','erían','irían',
+    'ando','iendo','ación','mente','amos','emos','imos','aron','ieron',
+    'aba','ían','ado','ido','aré','eré','iré','ará','erá','irá',
+    'as','es','an','en','ar','er','ir','ás','és','ís','ó','é','í',
+    'os','a','o','e','s'
+  ];
+  var cacheRaiz = {};
+
+  window.separarRaiz = function (palabra) {
+    var p = palabra.toLowerCase();
+    if (cacheRaiz[p]) return cacheRaiz[p];
+    var resultado = { raiz: p, desinencia: '' };
+    for (var i = 0; i < DESINENCIAS.length; i++) {
+      var d = DESINENCIAS[i];
+      if (p.length - d.length >= 2 && p.slice(-d.length) === d) {
+        resultado = { raiz: p.slice(0, p.length - d.length), desinencia: d };
+        break;
+      }
+    }
+    cacheRaiz[p] = resultado;
+    return resultado;
+  };
+
+  // Agrega raíz y desinencia al análisis de oraciones
+  var anterior = window.analizarOracion;
+  if (anterior) {
+    window.analizarOracion = function (texto) {
+      var r = anterior(texto);
+      r.palabras.forEach(function (x) {
+        var s = window.separarRaiz(x.palabra);
+        x.raiz = s.raiz;
+        x.desinencia = s.desinencia;
+      });
+      return r;
+    };
+  }
+})();
+</script>
+
+```html
+<script>
+(function () {
+// Errores de ortografía comunes: mal escrito -> bien escrito
+var CORRECCIONES = {
+'aver': 'a ver', 'haber': 'haber', 'ay': 'hay', 'echo': 'hecho',
+'porfa': 'por favor', 'q': 'que', 'k': 'que', 'xq': 'porque',
+'tambien': 'también', 'mas': 'más', 'asi': 'así', 'si': 'sí',
+'esta': 'está', 'ahi': 'ahí', 'aqui': 'aquí', 'alli': 'allí',
+'ola': 'hola', 'ablar': 'hablar', 'aser': 'hacer', 'abia': 'había',
+'vien': 'bien', 'bamos': 'vamos', 'boy': 'voy', 'tu': 'tú'
+};
+var ARTICULOS = ['el','la','los','las','un','una','unos','unas'];
+var cacheOrt = {};
+
+window.corregirOrtografia = function (texto) {
+var palabras = texto.split(/\s+/).filter(Boolean);
+var out = palabras.map(function (p) {
+var base = p.toLowerCase().replace(/[¡!¿?.,;]/g, '');
+if (cacheOrt[base] === undefined) cacheOrt[base] = CORRECCIONES[base] || null;
+var c = cacheOrt[base];
+return c ? p.toLowerCase().replace(base, c) : p;
+});
+var frase = out.join(' ');
+// Mayúscula inicial y punto final
+frase = frase.charAt(0).toUpperCase() + frase.slice(1);
+if (!/[.!?]$/.test(frase)) frase += '.';
+return frase;
+};
+
+  ```html
+<script>
+(function () {
+// Observa la página y pule los mensajes nuevos de Frankers
+var yaPulidos = new WeakSet();
+
+function pulir(nodo) {
+if (!nodo || nodo.nodeType !== 3) return;
+var original = nodo.nodeValue;
+if (!original || original.trim().length < 3) return;
+if (yaPulidos.has(nodo)) return;
+if (!window.pulirRespuesta) return;
+var r = window.pulirRespuesta(original.trim());
+yaPulidos.add(nodo);
+if (r.texto !== original.trim()) nodo.nodeValue = r.texto;
+}
+
+var observador = new MutationObserver(function (cambios) {
+cambios.forEach(function (c) {
+c.addedNodes.forEach(function (n) {
+if (n.nodeType === 3) pulir(n);
+else if (n.querySelectorAll) {
+var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+var t;
+while ((t = w.nextNode())) pulir(t);
+}
+});
+});
+});
+
+observador.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+```
+
+// Revisa el orden: artículo seguido de verbo o de otro artículo no tiene sentido
+window.ordenValido = function (texto) {
+if (!window.analizarOracion) return true;
+var r = window.analizarOracion(texto);
+var p = r.palabras;
+for (var i = 0; i < p.length - 1; i++) {
+if (p[i].tipo === 'articulo' &&
+(p[i + 1].tipo === 'articulo' || p[i + 1].tipo === 'conjuncion')) return false;
+if (p[i].tipo === 'conjuncion' && p[i + 1].tipo === 'conjuncion') return false;
+}
+if (!r.verbo) return false;
+return true;
+};
+
+// Función para usar antes de que Frankers responda
+window.pulirRespuesta = function (texto) {
+var corregida = window.corregirOrtografia(texto);
+return { texto: corregida, valida: window.ordenValido(corregida) };
+};
+})();
+</script>
+```
+
