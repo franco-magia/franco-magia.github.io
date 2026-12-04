@@ -5462,3 +5462,4 @@ Bye = ¡Bye! Hasta la próxima.
 ¿Dónde se jugó el Mundial 2026? = En Estados Unidos, México y Canadá.
 ¿Cuántos Mundiales ganó España? = Ganó 2: en 2010 y 2026.
 ¿Dónde es el próximo Mundial? = El de 2030 se juega en España, Portugal y Marruecos, con algunos partidos en Sudamérica.
+hoooooooooooolaaaaaaaaaaaa = ¡hoolaaaaaa! ¿como andas por ahi?
