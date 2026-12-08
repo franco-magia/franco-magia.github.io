@@ -4455,6 +4455,74 @@ if (!/[.!?]$/.test(frase)) frase += '.';
 return frase;
 };
 
-  
+ `html
+<script>
+(function () {
+const FELIZ = ["hola", "jaja", "bien", "genial", "gane", "gané", "si", "sí", "vamos", "gol", "bueno", "te quiero", "gracias", "wow"];
+const ENOJO = ["no", "basta", "callate", "odio", "malo", "feo", "enojado", "mal", "nunca", "uff", "ufa"];
+
+let grito = null;
+
+function achicar(texto) {
+return texto.replace(/([a-záéíóúñ])\1+/gi, "$1");
+}
+
+function esGrito(texto) {
+const letras = texto.replace(/[^a-záéíóúñ]/gi, "");
+const mayus = letras.length >= 3 && letras === letras.toUpperCase();
+const estirado = /([a-záéíóúñ])\1\1/i.test(texto);
+const exclamaciones = /!{2,}/.test(texto);
+return mayus || estirado || exclamaciones;
+}
+
+function tipoDeGrito(texto) {
+const t = achicar(texto.toLowerCase());
+const palabras = t.split(/[^a-záéíóúñ ]+/).join(" ").split(" ");
+if (FELIZ.some(p => t.includes(p))) return "feliz";
+if (ENOJO.some(p => palabras.includes(p))) return "enojo";
+return "sorpresa";
+}
+
+function revisarCampo() {
+const campo = document.querySelector("textarea, input[type=text], input:not([type])");
+if (!campo || !campo.value.trim()) return;
+const original = campo.value;
+grito = esGrito(original) ? tipoDeGrito(original) : null;
+campo.value = achicar(original);
+}
+
+document.addEventListener("keydown", e => {
+if (e.key === "Enter" && !e.shiftKey) revisarCampo();
+}, true);
+document.addEventListener("click", e => {
+if (e.target.closest("button")) revisarCampo();
+}, true);
+
+const REACCIONES = {
+feliz: ["¡Wiii, qué alegría! ", "¡Te noto re contento! ", "¡Yeee! "],
+enojo: ["Uy, te noto enojado. Tranqui. ", "Epa, ¿pasó algo? ", "Uff, respirá hondo. "],
+sorpresa: ["¡Wow, qué grito! ", "¡Ay, me asustaste! ", "¡Qué intensidad! "]
+};
+
+let ultimoMensaje = "";
+new MutationObserver(cambios => {
+if (!grito) return;
+for (const c of cambios) {
+for (const n of c.addedNodes) {
+if (n.nodeType !== 1) continue;
+const texto = n.textContent.trim();
+if (!texto || texto === ultimoMensaje) continue;
+const campoTexto = achicar(texto);
+if (campoTexto === texto && texto.length < 2) continue;
+const lista = REACCIONES[grito];
+n.textContent = lista[Math.floor(Math.random() * lista.length)] + texto;
+ultimoMensaje = n.textContent;
+grito = null;
+return;
+}
+}
+}).observe(document.body, { childList: true, subtree: true });
+})();
+</script> 
  
 
