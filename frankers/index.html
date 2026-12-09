@@ -4524,5 +4524,60 @@ return;
 }).observe(document.body, { childList: true, subtree: true });
 })();
 </script> 
- 
+
+<script>
+(function () {
+let grito = null;
+
+function achicar(t) {
+return t.replace(/([a-záéíóúñ])\1+/gi, "$1");
+}
+
+function detectarGrito(t) {
+const letras = t.replace(/[^a-záéíóúñ]/gi, "");
+const mayus = letras.length >= 3 && letras === letras.toUpperCase();
+const estirado = /([a-záéíóúñ])\1{2,}/i.test(t);
+const signos = /!{2,}/.test(t);
+if (!mayus && !estirado && !signos) return null;
+
+const c = achicar(t.toLowerCase());
+if (/(odio|basta|callate|malo|enoj|\bno\b|uf|tonto)/.test(c)) return "enojo";
+if (/(hola|ja|\bsi\b|bien|gane|genial|vamos|yupi|te quiero)/.test(c)) return "felicidad";
+return "sorpresa";
+}
+
+const reacciones = {
+felicidad: ["¡Uy, qué alegría! ", "¡Qué emoción! ", "¡Te noto re feliz! "],
+enojo: ["Uh, te noto enojado. Tranqui. ", "Epa, ¿qué pasó? ", "Respirá hondo, estoy acá. "],
+sorpresa: ["¡Wow! ", "¡Uh, qué grito! ", "¡Epa! "]
+};
+
+function revisar() {
+const campo = document.querySelector("textarea, input[type=text], input:not([type])");
+if (!campo || !campo.value.trim()) return;
+grito = detectarGrito(campo.value);
+campo.value = achicar(campo.value);
+}
+
+document.addEventListener("keydown", e => {
+if (e.key === "Enter" && !e.shiftKey) revisar();
+}, true);
+document.addEventListener("click", e => {
+if (e.target.closest("button")) revisar();
+}, true);
+
+let tuyo = true;
+new MutationObserver(cambios => {
+if (!grito) return;
+for (const c of cambios) for (const n of c.addedNodes) {
+if (n.nodeType !== 1 || !n.textContent.trim()) continue;
+if (tuyo) { tuyo = false; continue; }
+const lista = reacciones[grito];
+n.textContent = lista[Math.floor(Math.random() * lista.length)] + n.textContent;
+grito = null; tuyo = true;
+return;
+}
+}).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 
