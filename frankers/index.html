@@ -4580,4 +4580,20 @@ return;
 }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script>
+(function () {
+let actualizar = [];
+for (const k of Object.keys(window)) {
+try {
+const f = window[k];
+if (typeof f === "function" && f.length === 0) {
+const s = f.toString();
+if (s.includes("cfCuantasPalabras") || s.includes("cfCuantosSig") || s.includes("cfCuantasSig")) actualizar.push(f);
+}
+} catch (e) {}
+}
+if (!actualizar.length) { console.log("Contador: no encontré la función que llena los números"); return; }
+setInterval(() => actualizar.forEach(f => { try { f(); } catch (e) {} }), 300);
+})();
+</script>
 
