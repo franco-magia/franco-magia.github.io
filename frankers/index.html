@@ -4260,6 +4260,260 @@ mostrarQuienSos();
 pintarLateral();
 $("#entrada").focus();
 </script>
+  <style>
+/* ===== Diseño por dispositivo ===== */
+html{-webkit-text-size-adjust:100%}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.disp-celu .boton,.disp-celu dialog button{min-height:44px}
+.disp-celu .chat{padding:12px 10px 8px;gap:10px}
+.disp-celu dialog,.disp-celu dialog.grande{width:100vw;max-width:none;max-height:92dvh;margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.disp-celu textarea,.disp-celu input{font-size:16px}
+.disp-celumax .chat{padding:16px 14px 10px;gap:14px;font-size:1.06rem}
+.disp-celumax .boton{border-radius:16px;padding-inline:16px}
+.disp-celumax dialog{border-radius:28px 28px 0 0}
+.disp-tablet .lateral{width:236px}
+.disp-tablet .chat{width:min(760px,100%);margin-inline:auto;padding:18px 22px}
+.disp-tablet dialog,.disp-tablet dialog.grande{width:min(720px,88vw)}
+.disp-compu .lateral{width:292px}
+.disp-compu .chat{width:min(920px,100%);margin-inline:auto;padding:22px 30px;gap:14px}
+.disp-compu dialog.grande{width:min(980px,80vw)}
+.disp-horizontal.disp-celu .chat{padding:6px 18px}
+@media (hover:none){.boton:hover{filter:none}}
+</style>
+<script>
+/* ===== Detector de dispositivo ===== */
+(function(){
+  const H=document.documentElement;
+  function detectar(){
+    const w=Math.min(innerWidth,innerHeight)||innerWidth, largo=Math.max(innerWidth,innerHeight);
+    const tactil=matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0;
+    let t="compu";
+    if(w<=640||(tactil&&largo<=900&&w<=500)) t=(w>=410&&largo>=850)?"celumax":"celu";
+    else if(tactil&&w<=1100||innerWidth<=1024) t="tablet";
+    const clases=["celu","celumax","tablet","compu"];
+    clases.forEach(c=>H.classList.remove("disp-"+c));
+    H.classList.add("disp-"+t); if(t==="celumax")H.classList.add("disp-celu");
+    H.classList.toggle("disp-horizontal",innerWidth>innerHeight);
+    H.style.setProperty("--vh",innerHeight*0.01+"px"); H.dataset.dispositivo=t;
+  }
+  detectar(); addEventListener("resize",detectar); addEventListener("orientationchange",detectar);
+})();
+
+/* ===== Turbo con frases enteras ===== */
+(function(){
+  const MAX=20, LOTE=240, MINIMO=120;
+  const pal=s=>s.trim().split(/\s+/).filter(Boolean).length, azar=a=>a[Math.floor(Math.random()*a.length)];
+  const RE=/<yo>\s*([\s\S]*?)\s*<frankers>\s*([\s\S]*?)\s*<fin>/;
+  let pares=[],visto=0;
+  function juntar(){
+    try{
+      let tg=[],ap=[];try{tg=textosGrandes||[]}catch(e){}try{ap=aprendidoAca||[]}catch(e){}const todo=[...tg,...ap];
+      if(todo.length===visto)return; visto=todo.length; pares=[];
+      for(const t of todo){const m=RE.exec(t); if(!m)continue; const a=pal(m[1]),b=pal(m[2]);
+        if(a&&b&&a<=MAX&&b<=MAX)pares.push({q:m[1],r:m[2],a,b,sig:/signific|quiere decir/i.test(t)});}
+    }catch(e){}
+  }
+  const tam=n=>n<=5?"c":n<=12?"m":"l";
+  function lote(){
+    const grupo={};for(const p of pares){(grupo[tam(p.a)+tam(p.b)]??=[]).push(p);}
+    const claves=Object.keys(grupo),sal=[];
+    for(let i=0;i<LOTE&&claves.length;i++){
+      const g=grupo[azar(claves)],p=azar(g);
+      const uno=FrankersCerebro.charla(p.q,p.r); sal.push(uno);
+      if(p.sig)sal.push(uno,uno);
+      if(i%6===0){const o=azar(g); sal.push(`<yo> ${p.q} <frankers> ${p.r} <yo> ${o.q} <frankers> ${o.r} <fin>`);}
+    }
+    return sal;
+  }
+  setInterval(()=>{
+    let T=null,F=null;
+    try{T=turbo;F=FrankersCerebro;}catch(e){return;}
+    try{
+      if(!T||!F||!T.activo||!Array.isArray(T.extra))return;
+      if(T.extra.length>=MINIMO)return;
+      juntar(); if(pares.length<10)return;
+      T.extra.push(...lote());
+    }catch(e){console.warn("Turbo frases:",e)}
+  },1500);
+})();
+
+/* ===== Modelos, bien/mal/copiar, lápiz, parar y créditos ===== */
+(function(){
+  const css=document.createElement("style");
+  css.textContent=`.barra-modelo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 12px;font-size:.85rem}
+.barra-modelo select{border-radius:10px;padding:3px 8px;font:inherit}.barra-modelo small{opacity:.8;flex:1 1 200px}
+.acciones{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.78rem}
+.acciones button,.motivos button,.en-cola button{font:inherit;cursor:pointer;border:1px solid currentColor;background:transparent;color:inherit;border-radius:10px;padding:1px 8px;opacity:.85}
+.acciones button:disabled{opacity:.4;cursor:default}.acciones .hace{opacity:.7;margin-left:2px}
+.motivos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:.78rem}.motivos input{font:inherit;padding:2px 8px;border-radius:10px;min-width:150px}
+.msg.en-cola{opacity:.8;border:1px dashed currentColor}.en-cola .fila{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:.78rem}
+.en-cola input{font:inherit;width:100%;padding:4px 8px;border-radius:10px}`;
+  document.head.append(css);
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const act=(i,t)=>ok(()=>actividad(i,t));
+  const guardar=(k,v)=>ok(()=>{const a=guardado.leer(k,[]);a.push(v);guardado.escribir(k,a.slice(-200))});
+  const hace=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<10?"ahora":s<60?`hace ${s} s`:s<3600?`hace ${Math.floor(s/60)} min`:s<86400?`hace ${Math.floor(s/3600)} h`:`hace ${Math.floor(s/86400)} d`};
+  const boton=(txt,tip,f)=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.title=tip;b.onclick=f;return b};
+
+  /* 1. MODELOS (abajo del chat, arriba de donde escribís) */
+  const M=[
+   {id:"viper11",n:"VIPER 1.1",d:"Para chatear, ideas, captions. Responde en 1 segundo.",p:12,o:6,t:-0.3},
+   {id:"viper12",n:"VIPER 1.2",d:"El mismo VIPER, pero un poco más inteligente. Para usar todos los días.",p:18,o:8,t:-0.2},
+   {id:"ghost34",n:"GHOST 3.4",d:"Te habla como vos, te copia el estilo, te da la respuesta perfecta.",p:24,o:10,t:0,estilo:1},
+   {id:"reaper48",n:"REAPER 4.8",d:"Tu modelo principal. Escribe, programa, explica.",p:30,o:12,t:0},
+   {id:"apex52",n:"APEX 5.2",d:"Para proyectos grandes, apps, juegos, páginas enteras.",p:45,o:14,t:0},
+   {id:"apex53",n:"APEX 5.3",d:"El mismo APEX, pero más fuerte. Para usuarios Pro.",p:60,o:16,t:0.05},
+   {id:"omega66",n:"OMEGA 6.6",d:"Te da la respuesta final, la mejor.",p:40,o:20,t:-0.4},
+   {id:"vortex70",n:"VORTEX 7.0",d:"Le das una idea chiquita y te devuelve un proyecto entero.",p:80,o:18,t:0.15},
+   {id:"hyper89",n:"HYPER 8.9",d:"El más bestia.",p:120,o:24,t:0.1}];
+  let actual=M.find(x=>x.id===ok(()=>localStorage.getItem("frankers_modelo")))||M[3];
+  function envolverCerebro(){
+    const C=globalThis.FrankersCerebro&&FrankersCerebro.Cerebro; if(!C)return false; if(C.prototype.__modelos)return true;
+    const orig=C.prototype.contestar; C.prototype.__modelos=true;
+    C.prototype.contestar=function(m,o={}){
+      const t=Math.min(1.2,Math.max(0.2,(o.temperatura??0.8)+actual.t));
+      let r=orig.call(this,m,{...o,maxPalabras:actual.p,opciones:actual.o,temperatura:t});
+      if(actual.estilo&&typeof r==="string"&&typeof m==="string"){
+        if(m===m.toLowerCase())r=r.toLowerCase();
+        if(!/[¿¡]/.test(m))r=r.replace(/[¿¡]/g,"");
+      }
+      return r;
+    };
+    return true;
+  }
+  function selector(){
+    if(document.getElementById("modeloFrankers"))return true;
+    const f=document.getElementById("formulario"); if(!f)return false;
+    const w=document.createElement("div"),l=document.createElement("label"),s=document.createElement("select"),d=document.createElement("small");
+    w.className="barra-modelo";s.id="modeloFrankers";d.id="modeloDesc";l.append("🧠 Modelo: ",s);
+    M.forEach(x=>s.add(new Option(x.n,x.id)));
+    const pintar=()=>{s.value=actual.id;d.textContent=actual.d};
+    s.onchange=()=>{actual=M.find(x=>x.id===s.value)||actual;ok(()=>localStorage.setItem("frankers_modelo",actual.id));pintar()};
+    pintar();w.append(l,d);f.parentNode.insertBefore(w,f);return true;
+  }
+
+  /* 2. BIEN, MAL, COPIAR y hace cuánto fue */
+  function acciones(div,m){
+    if(!m||!m.texto||div.querySelector(".acciones"))return;
+    const bar=document.createElement("div");bar.className="acciones";
+    const q=ok(()=>{const i=historial.lastIndexOf(m);return (historial.slice(0,i<0?undefined:i).reverse().find(x=>x.de==="yo")||{}).texto})||"";
+    const copiar=boton("📋 Copiar","Copiar el texto",async()=>{
+      try{await navigator.clipboard.writeText(m.texto)}catch(e){const a=document.createElement("textarea");a.value=m.texto;document.body.append(a);a.select();ok(()=>document.execCommand("copy"));a.remove()}
+      copiar.textContent="✅ Copiado";setTimeout(()=>copiar.textContent="📋 Copiar",1500);
+    });
+    if(m.de==="frankers"){
+      const bien=boton("👍 Bien","Me gustó",()=>{
+        bien.disabled=mal.disabled=true;bien.textContent="👍 ¡Gracias!";
+        guardar("frankers-bien",{q,r:m.texto,t:Date.now()});
+        if(q)ok(()=>Promise.resolve(aprenderDeAPoco(conRepaso([FrankersCerebro.charla(q,m.texto.slice(0,600))]),{tasa:0.01})).catch(()=>{}));
+        act("👍","Te gustó una respuesta: la practico para aprender mejor");
+      });
+      const mal=boton("👎 Mal","No me gustó",()=>{
+        if(div.querySelector(".motivos"))return;
+        const p=document.createElement("div");p.className="motivos";
+        const enviar=(motivo)=>{guardar("frankers-mal",{q,r:m.texto,motivo,t:Date.now()});p.textContent="Gracias, ya anoté el motivo.";bien.disabled=mal.disabled=true;act("👎","Una respuesta no te gustó: "+motivo)};
+        ["No tiene sentido","No respondió lo que pregunté","Muy corta","Muy larga","Se equivocó en un dato"].forEach(x=>p.append(boton(x,x,()=>enviar(x))));
+        p.append(boton("Otro…","Escribir otro motivo",()=>{
+          p.textContent="";const i=document.createElement("input");i.placeholder="¿Por qué?";i.maxLength=200;
+          const ya=()=>{if(i.value.trim())enviar(i.value.trim())};
+          i.onkeydown=e=>{if(e.key==="Enter")ya()};p.append(i,boton("Enviar","Enviar motivo",ya));i.focus();
+        }));
+        div.append(p);
+      });
+      bar.append(bien,mal);
+    }
+    const t=document.createElement("span");t.className="hace";
+    if(m.t){t.dataset.t=m.t;t.textContent=hace(m.t)}
+    bar.append(copiar,t);div.append(bar);
+  }
+  setInterval(()=>document.querySelectorAll("[data-t]").forEach(e=>e.textContent=hace(+e.dataset.t)),20000);
+
+  /* 3. Mensajes en cola: ✏️ editar antes de que los lea, ▶ enviar ya, ⏹ parar */
+  const cola=[];let origEnviar=null;
+  const ocupadoAhora=()=>ok(()=>ocupado)===true;
+  function cancelar(){
+    if(ocupadoAhora())window.__cancela=true;
+    ok(()=>speechSynthesis.cancel());
+    document.querySelectorAll(".msg.frankers .escribiendo").forEach(e=>e.parentElement&&e.parentElement.remove());
+    act("⏹","Paré lo que estaba haciendo");
+  }
+  function dibujar(q){
+    const el=q.el;el.textContent="";
+    const fila=document.createElement("div");fila.className="fila";
+    if(q.edita){
+      const i=document.createElement("input");i.value=q.texto;i.maxLength=300;
+      const listo=()=>{q.texto=i.value.trim()||q.texto;q.edita=false;dibujar(q)};
+      i.onkeydown=e=>{if(e.key==="Enter")listo()};
+      fila.append(boton("Actualizar","Guardar el cambio",listo),boton("▶ Enviar ya","Que lo lea ahora",()=>{q.texto=i.value.trim()||q.texto;adelante(q)}));
+      el.append(i,fila);setTimeout(()=>i.focus(),0);
+    }else{
+      const s=document.createElement("div");s.textContent=q.texto;
+      fila.append(boton("✏️ Editar","Cambiarlo antes de que lo lea",()=>{q.edita=true;dibujar(q)}),boton("▶ Enviar ya","Que lo lea ahora",()=>adelante(q)),boton("✕ Quitar","No mandarlo",()=>{cola.splice(cola.indexOf(q),1);el.remove();q.res()}));
+      const w=document.createElement("small");w.textContent="Esperando: Frankers sigue con lo anterior";
+      el.append(s,w,fila);
+    }
+  }
+  function adelante(q){
+    const i=cola.indexOf(q);if(i>=0)cola.splice(i,1);q.el.remove();
+    cancelar();Promise.resolve(origEnviar(q.texto)).then(q.res,q.res);
+  }
+  function poner(texto){
+    texto=String(texto||"").trim();if(!texto)return Promise.resolve();
+    return new Promise(res=>{
+      const el=document.createElement("div");el.className="msg yo en-cola";
+      const q={texto,el,res,edita:false};cola.push(q);dibujar(q);
+      const c=document.getElementById("chat");c.append(el);c.scrollTop=c.scrollHeight;
+    });
+  }
+  let parar=null;
+  setInterval(()=>{
+    const busy=ocupadoAhora();
+    if(!busy)window.__cancela=false;
+    if(!parar){const b=document.getElementById("btnEnviar");if(b){parar=boton("⏹ Parar","Que Frankers deje de pensar",cancelar);parar.id="btnParar";parar.className="boton";parar.hidden=true;b.parentNode.insertBefore(parar,b)}}
+    if(parar)parar.hidden=!busy;
+    if(!busy&&origEnviar&&cola.length&&!cola[0].edita){const q=cola.shift();q.el.remove();Promise.resolve(origEnviar(q.texto)).then(q.res,q.res)}
+  },150);
+
+  /* 4. Créditos de uso: antes de gastar uno, pregunta */
+  function preguntarCredito(){
+    const plan=token?"ultra":guardado.leer("frankers-plan","gratis");
+    if(plan==="pro"||plan==="promax"||plan==="ultra")return true;
+    const hoy=new Date().toISOString().slice(0,10),uso=guardado.leer("frankers-uso",{dia:hoy,n:0});
+    if(uso.dia===hoy&&uso.n>=LIMITE_FREE&&creditos.saldo>0)
+      return confirm(`Se te acabaron las preguntas gratis de hoy. ¿Querés usar 1 crédito de uso? Te quedan ${creditos.saldo}.`);
+    return true;
+  }
+
+  /* Enchufar todo en la página */
+  function enchufar(){
+    if(window.__frankersExtra)return true;
+    if(![()=>mostrar,()=>agregar,()=>enviar,()=>usarPregunta].every(f=>typeof ok(f)==="function"))return false;
+    window.__frankersExtra=true;
+    const oM=mostrar,oA=agregar,oU=usarPregunta,oL=ok(()=>aprenderDeLaCharla);
+    origEnviar=enviar;
+    window.agregar=function(m){
+      if(m&&m.de==="frankers"&&window.__cancela){window.__cancela=false;window.__noAprender=true;return}
+      if(m&&!m.t)m.t=Date.now();
+      return oA.apply(this,arguments);
+    };
+    window.mostrar=function(m){
+      const r=oM.apply(this,arguments);
+      const c=document.getElementById("chat"),d=c&&c.lastElementChild;
+      if(d&&d.classList.contains("msg"))ok(()=>acciones(d,m));
+      return r;
+    };
+    window.enviar=function(texto){return (!ocupadoAhora()&&!cola.length)?origEnviar(texto):poner(texto)};
+    window.usarPregunta=function(){
+      if(ok(preguntarCredito)===false){oA({de:"frankers",texto:"Listo, no gasté ningún crédito. Mañana se renuevan tus preguntas gratis.",t:Date.now()});return false}
+      return oU.apply(this,arguments);
+    };
+    if(typeof oL==="function")window.aprenderDeLaCharla=function(){if(window.__noAprender){window.__noAprender=false;return}return oL.apply(this,arguments)};
+    return true;
+  }
+  const reloj=setInterval(()=>{const a=envolverCerebro(),b=selector(),c=enchufar();if(a&&b&&c)clearInterval(reloj)},400);
+  setTimeout(()=>clearInterval(reloj),20000);
+})();
+</script>
 </body>
 </html>
 
