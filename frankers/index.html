@@ -4433,6 +4433,14 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   setTimeout(()=>clearInterval(reloj),20000);
 })();
 </script>
+  <style>
+/* Separación entre lo tuyo (derecha) y lo de Frankers (izquierda) */
+.disp-compu .chat,.disp-tablet .chat{width:auto !important;max-width:none !important;margin-inline:0 !important}
+.disp-compu main.chat,.disp-tablet main.chat{padding-inline:24px !important}
+#chat .msg.yo{margin-left:5cm}
+#chat .msg.frankers{margin-right:5cm}
+@media (max-width:640px){#chat .msg.yo{margin-left:20%}#chat .msg.frankers{margin-right:20%}}
+</style>
 </body>
 </html>
 
