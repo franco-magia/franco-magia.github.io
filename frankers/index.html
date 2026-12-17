@@ -5268,53 +5268,6 @@ html{-webkit-text-size-adjust:100%}
 })();
 </script>
 <script>
-/* ===== Frankers usa emojis: copia el tuyo o pone uno que va con lo que se habla ===== */
-(function(){
-  const REGLAS=[
-    [/\b(hola|holis|buenas|buen d[ií]a|buenas tardes|buenas noches|ey)\b/i,"👋"],
-    [/\b(chau|adi[oó]s|hasta luego|nos vemos)\b/i,"👋"],
-    [/\b(gracias|genial|buen[ií]simo|excelente|me encanta|de nada)\b/i,"😊"],
-    [/\b(te quiero|amor|coraz[oó]n|amigo|amiga)\b/i,"❤️"],
-    [/\b(jaja+|jeje+|jiji+|gracioso|chiste|risa)\b/i,"😂"],
-    [/\b(triste|llorar|pena|extra[ñn]o)\b/i,"😢"],
-    [/\b(enojad[oa]|odio|basta|furioso)\b/i,"😠"],
-    [/\b(perro|perrito|cachorro|coco)\b/i,"🐶"],
-    [/\b(gato|gatito|michi)\b/i,"🐱"],
-    [/\b(dinosaurios?|t[- ]?rex)\b/i,"🦖"],
-    [/\b(volc[aá]n(es)?)\b/i,"🌋"],
-    [/\b(planetas?|espacio|luna|sol|estrellas?|galaxia)\b/i,"🪐"],
-    [/\b(f[uú]tbol|gol|pelota|mundial|messi)\b/i,"⚽"],
-    [/\b(juegos?|jugar|videojuegos?|mario|minecraft)\b/i,"🎮"],
-    [/\b(m[uú]sica|canci[oó]n|cantar|bailar)\b/i,"🎵"],
-    [/\b(pizza|comida|comer|hambre|helado|torta)\b/i,"🍕"],
-    [/\b(dibujo|dibujar|pintar|colores?)\b/i,"🎨"],
-    [/\b(c[oó]digo|programar|programaci[oó]n|computadora|compu)\b/i,"💻"],
-    [/\b(escuela|estudiar|libro|leer|aprender)\b/i,"📚"],
-    [/\b(lluvia|llover|nube|tormenta)\b/i,"🌧️"],
-    [/\b(fiesta|cumplea[ñn]os|festejar)\b/i,"🎉"]
-  ];
-  const EMOJI=/(\p{Extended_Pictographic}\uFE0F?)/u;
-  const ok=f=>{try{return f()}catch(e){return undefined}};
-  function elegir(usuario,respuesta){
-    const espejo=EMOJI.exec(usuario||"");if(espejo)return espejo[1];
-    const junto=(usuario||"")+" "+respuesta;
-    for(const [re,e] of REGLAS)if(re.test(junto))return e;
-    return "";
-  }
-  const espera=setInterval(()=>{
-    if(!window.__frankersExtra||typeof window.agregar!=="function")return;
-    clearInterval(espera);const previo=window.agregar;
-    window.agregar=function(m){
-      if(m&&m.de==="frankers"&&typeof m.texto==="string"&&m.texto.trim()&&!window.__cancela&&!EMOJI.test(m.texto)){
-        const u=ok(()=>historial.slice().reverse().find(x=>x.de==="yo").texto)||"";
-        const e=elegir(u,m.texto);if(e)m.texto=m.texto.replace(/\s+$/,"")+" "+e;
-      }
-      return previo.call(this,m);
-    };
-  },300);
-  setTimeout(()=>clearInterval(espera),25000);
-  window.FrankersEmojis={elegir};
-})();
 cd /tmp/prueba && cat > bloque3.html <<'EOF'
 <script>
 /* ===== Frankers siempre usa un emoji (de tu lista) según lo que se habla ===== */
@@ -5339,7 +5292,11 @@ cd /tmp/prueba && cat > bloque3.html <<'EOF'
   const EMOJI=/(\p{Extended_Pictographic}\uFE0F?)/u;
   const azar=a=>a[Math.floor(Math.random()*a.length)];
   const ok=f=>{try{return f()}catch(e){return undefined}};
-  const cuenta=(re,t)=>(t.match(new RegExp(re.source,"gi"))||[]).length;
+  const cuenta=(re,t)=>{
+    const flags=(re.flags.includes("g")?re.flags:re.flags+"g");
+    const finalFlags=(flags.includes("i")?flags:flags+"i");
+    return (t.match(new RegExp(re.source,finalFlags))||[]).length;
+  };
   function elegir(usuario,respuesta){
     usuario=String(usuario||"");respuesta=String(respuesta||"");
     const suyo=EMOJI.exec(usuario);if(suyo)return suyo[1];
@@ -5370,8 +5327,10 @@ EOF
 python3 - <<'EOF'
 import re,subprocess
 s=open('/tmp/prueba/bloque3.html',encoding='utf-8').read()
-open('/tmp/prueba/b3.js','w').write(re.search(r'<script>(.*?)</script>',s,re.S).group(1))
-print(subprocess.run(['node','--check','/tmp/prueba/b3.js'],capture_output=True,text=True).stderr or 'sintaxis OK')
+m=re.search(r'<script>(.*?)</script>',s,re.S)
+if m:
+  open('/tmp/prueba/b3.js','w',encoding='utf-8').write(m.group(1))
+  print(subprocess.run(['node','--check','/tmp/prueba/b3.js'],capture_output=True,text=True).stderr or 'sintaxis OK')
 b=open('/tmp/prueba/base.html',encoding='utf-8').read();f=open('/tmp/prueba/final2.html',encoding='utf-8').read();g=open('/tmp/prueba/bloque2.html',encoding='utf-8').read()
 open('/tmp/prueba/sitio/index.html','w',encoding='utf-8').write(b.replace('</body>',f+g+s+'</body>',1))
 EOF
@@ -5379,7 +5338,9 @@ cat > run8.js <<'EOF'
 const fs=require('fs');const src=fs.readFileSync('b3.js','utf8');
 const suyos="😭😤😨😧😦😢😮‍💨😞😓🤑😔😒🙃😀😁😂🤣😃😄😆😅😉😊😋😎😍🥰😘😗😙🥲🤔🤩🤗🙂☺️😚😴🤨🤗😏😣😥😮😶😑🫡🤐😫🥱😪🫩😌🤤😝😜😛😔😒🫤🤯🥵😰😱🥶🫪😳😮‍💨😡🤮🤢🤕🤒🤬🤪";
 const seg=[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(suyos)].map(x=>x.segment.replace(/\uFE0F/g,''));
-const usados=new Set();const m=src.match(/e:\[(.*?)\]\}/g).join(',')+',["🙂","😊","😌","😉","😄","🙃"],["😄","😁","😃","😀"]';
+const usados=new Set();
+const bloques=src.match(/e:\s*\[[\s\S]*?\]/g)||[];
+const m=bloques.join(',')+',["🙂","😊","😌","😉","😄","🙃"],["😄","😁","😃","😀"]';
 for(const e of [...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(m)].map(x=>x.segment)) if(/\p{Extended_Pictographic}/u.test(e)) usados.add(e.replace(/\uFE0F/g,''));
 const fuera=[...usados].filter(e=>!seg.includes(e));
 console.log('emojis que uso:',usados.size,'| fuera de tu lista:',fuera.length?fuera.join(' '):'ninguno');
