@@ -4441,6 +4441,137 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #chat .msg.frankers{margin-right:5cm}
 @media (max-width:640px){#chat .msg.yo{margin-left:20%}#chat .msg.frankers{margin-right:20%}}
 </style>
+  <style>
+/* Separación entre lo tuyo (derecha) y lo de Frankers (izquierda) */
+.disp-compu .chat,.disp-tablet .chat{width:auto !important;max-width:none !important;margin-inline:0 !important}
+.disp-compu main.chat,.disp-tablet main.chat{padding-inline:24px !important}
+#chat .msg.yo{margin-left:5cm}
+#chat .msg.frankers{margin-right:5cm}
+@media (max-width:640px){#chat .msg.yo{margin-left:20%}#chat .msg.frankers{margin-right:20%}}
+
+/* ===== Pantalla de inicio: la bolita rueda, guiña y aparece Frankers ===== */
+#fxSplash{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+ background:radial-gradient(ellipse at top,var(--fondo-2),var(--fondo) 70%);transition:opacity .5s ease}
+#fxSplash.fuera{opacity:0;pointer-events:none}
+.fx-logo{--fx-t:clamp(80px,20vmin,170px);display:flex;align-items:center;gap:calc(var(--fx-t)*.22)}
+#fxSplash .cara{width:var(--fx-t);height:var(--fx-t);gap:calc(var(--fx-t)*.17);box-shadow:0 0 calc(var(--fx-t)*.55) rgba(120,110,255,.55);
+ animation:fxRodar 1.5s cubic-bezier(.2,.75,.3,1) forwards,fxDeslizar .5s ease 2.1s forwards}
+#fxSplash .cara i{width:calc(var(--fx-t)*.17);height:calc(var(--fx-t)*.26);border-radius:calc(var(--fx-t)*.09);animation:none}
+#fxSplash .cara.guino i:nth-child(2){animation:fxGuino .45s ease both}
+@keyframes fxRodar{from{transform:translateX(-62vw) rotate(-1080deg)}to{transform:translateX(var(--dx,0px)) rotate(0)}}
+@keyframes fxDeslizar{from{transform:translateX(var(--dx,0px))}to{transform:translateX(0)}}
+@keyframes fxGuino{0%,100%{transform:scaleY(1)}40%,60%{transform:scaleY(.08)}}
+.fx-palabra{margin:0;font-family:"Fredoka",sans-serif;font-size:calc(var(--fx-t)*.62);line-height:1;opacity:0;transform-origin:50% 100%}
+.fx-palabra span{background:var(--degrade);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fx-palabra.aplasta{opacity:1;animation:fxAplasta .7s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fxAplasta{0%{transform:scale(1.5,.05)}35%{transform:scale(.8,1.35)}60%{transform:scale(1.12,.9)}80%{transform:scale(.97,1.03)}100%{transform:none}}
+</style>
+<script>
+/* ===== Soniditos lindos para todos los botones ===== */
+(function(){
+  let ctx=null,mudo=false;
+  try{mudo=localStorage.getItem("frankers_sonido")==="off"}catch(e){}
+  const audio=()=>{
+    if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ctx=new C()}catch(e){return null}}
+    if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+    return ctx;
+  };
+  function nota(f,d,o){
+    o=o||{};if(mudo)return;const c=audio();if(!c||c.state!=="running")return;
+    const t=c.currentTime+(o.t0||0),osc=c.createOscillator(),g=c.createGain(),v=o.v||0.12;
+    osc.type=o.tipo||"sine";osc.frequency.setValueAtTime(f,t);
+    if(o.f2)osc.frequency.exponentialRampToValueAtTime(o.f2,t+d);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    osc.connect(g);g.connect(c.destination);osc.start(t);osc.stop(t+d+0.02);
+  }
+  const S={
+    tic(i){const f=1250+(i||0)*55;nota(f,0.05,{tipo:"triangle",v:0.15});nota(f*2,0.03,{tipo:"sine",v:0.05})},
+    tuc(){nota(520,0.1,{tipo:"triangle",v:0.2,f2:380});nota(260,0.12,{v:0.16})},
+    pop(){nota(720,0.07,{v:0.1,f2:540})},
+    enviar(){nota(660,0.08,{v:0.11});nota(990,0.13,{v:0.11,t0:0.07})},
+    bien(){nota(784,0.09,{v:0.11});nota(1175,0.15,{v:0.11,t0:0.08})},
+    mal(){nota(330,0.14,{tipo:"triangle",v:0.13,f2:240})},
+    copiar(){nota(1500,0.04,{tipo:"triangle",v:0.12});nota(1900,0.05,{tipo:"triangle",v:0.12,t0:0.05})},
+    abrir(){nota(380,0.2,{v:0.1,f2:880})},
+    elegir(){nota(1046,0.2,{v:0.12});nota(1568,0.26,{v:0.08,t0:0.08})},
+    cerrar(){nota(620,0.11,{v:0.1,f2:300})},
+    parar(){nota(500,0.13,{tipo:"triangle",v:0.1,f2:200})},
+    rodar(){[0,150,310,490,700,950,1250,1600].forEach((ms,i)=>setTimeout(()=>nota(210-i*9,0.05,{tipo:"triangle",v:0.08}),ms))},
+    guino(){nota(900,0.07,{v:0.1,f2:1400})},
+    boing(){nota(300,0.4,{v:0.14,f2:760});nota(520,0.3,{v:0.07,f2:300,t0:0.12})},
+    sonar(tipo){(S[tipo]||S.pop)()},
+    silenciar(si){mudo=!!si;try{localStorage.setItem("frankers_sonido",mudo?"off":"on")}catch(e){}},
+    despertar:audio
+  };
+  window.FrankersSonido=S;
+  document.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("button,.boton,a.boton,[role=button],summary");if(!b)return;
+    const c=b.className||"",t=b.title||"";
+    S.sonar(b.id==="btnEnviar"?"enviar":b.id==="btnModelos"?"abrir":c.includes("fx-pastilla")?"elegir":c.includes("fx-x")?"cerrar":
+      t==="Bien"?"bien":t==="Mal"?"mal":t==="Copiar"?"copiar":b.id==="btnParar"?"parar":"pop");
+  },true);
+  ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>audio(),{once:true,capture:true}));
+})();
+
+/* ===== Pantalla de inicio + botones que aparecen uno por uno ===== */
+(function(){
+  if(window.__fxSplash)return;window.__fxSplash=true;
+  const barra=document.querySelector("header .acciones"),S=window.FrankersSonido;
+  const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const oculto=b=>{b.style.opacity="0";b.style.transform="scale(.6) translateY(-10px)";b.style.pointerEvents="none"};
+  const mostrar=b=>{b.style.transition="opacity .25s ease,transform .3s cubic-bezier(.2,1.5,.4,1)";b.style.opacity="1";b.style.transform="none";
+    setTimeout(()=>{b.style.opacity=b.style.transform=b.style.transition=b.style.pointerEvents=""},450)};
+  if(quieto)return;
+  if(barra)[...barra.children].forEach(oculto);
+  const sp=document.createElement("div");sp.id="fxSplash";
+  sp.innerHTML='<div class="fx-logo"><div class="cara"><i></i><i></i></div><h2 class="fx-palabra"><span>Frankers</span></h2></div>';
+  document.body.append(sp);
+  const bola=sp.querySelector(".cara"),pal=sp.querySelector(".fx-palabra"),fila=sp.querySelector(".fx-logo");
+  const gap=parseFloat(getComputedStyle(fila).columnGap)||20;
+  bola.style.setProperty("--dx",((pal.offsetWidth+gap)/2)+"px");
+  const T=[];let fin=false;
+  const en=(ms,f)=>T.push(setTimeout(f,ms));
+  function terminar(){
+    if(fin)return;fin=true;T.forEach(clearTimeout);
+    sp.classList.add("fuera");setTimeout(()=>sp.remove(),600);
+    const bs=barra?[...barra.children]:[];bs.forEach(oculto);
+    bs.sort((a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.abs(x.top-y.top)>8?x.top-y.top:x.left-y.left});
+    bs.forEach((b,i)=>setTimeout(()=>{mostrar(b);(i>=bs.length-2&&bs.length>3)?S.tuc():S.tic(i)},250+i*120));
+  }
+  S.despertar();S.rodar();
+  en(1650,()=>{bola.classList.add("guino");S.guino()});
+  en(2100,()=>{pal.classList.add("aplasta");S.boing()});
+  en(3300,terminar);
+  sp.addEventListener("click",terminar);
+  addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Enter")terminar()},{once:true});
+})();
+
+/* ===== Letras: todas las que quieras (40 por palabra, 1000 palabras) y nada se borra ===== */
+(function(){
+  const MAX_LETRAS=40,MAX_PALABRAS=1000;
+  const recortar=t=>{let n=0;return String(t).replace(/\S+/g,w=>{if(++n>MAX_PALABRAS)return"";const a=[...w];return a.length>MAX_LETRAS?a.slice(0,MAX_LETRAS).join(""):w})};
+  function vigilar(i){
+    i.removeAttribute("maxlength");
+    i.addEventListener("input",()=>{
+      const v=i.value,n=recortar(v);
+      if(n!==v){const p=i.selectionStart,d=v.length-n.length;i.value=n;try{i.setSelectionRange(Math.max(0,p-d),Math.max(0,p-d))}catch(e){}window.FrankersSonido.tuc()}
+    });
+  }
+  const entrada=document.getElementById("entrada");
+  if(entrada){
+    vigilar(entrada);
+    entrada.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&entrada.value.trim())window.FrankersSonido.enviar()});
+  }
+  document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("fx-edit")&&!t.__lim){t.__lim=1;vigilar(t)}});
+  const espera=setInterval(()=>{
+    if(!window.__frankersExtra||typeof window.enviar!=="function")return;
+    clearInterval(espera);const previo=window.enviar;
+    window.enviar=function(t){return previo.call(this,recortar(t))};
+  },300);
+  setTimeout(()=>clearInterval(espera),25000);
+  window.FrankersLetras={recortar};
+})();
+</script>
 </body>
 </html>
 
@@ -5136,4 +5267,52 @@ html{-webkit-text-size-adjust:100%}
   setTimeout(()=>clearInterval(reloj),25000);
 })();
 </script>
+<script>
+/* ===== Frankers usa emojis: copia el tuyo o pone uno que va con lo que se habla ===== */
+(function(){
+  const REGLAS=[
+    [/\b(hola|holis|buenas|buen d[ií]a|buenas tardes|buenas noches|ey)\b/i,"👋"],
+    [/\b(chau|adi[oó]s|hasta luego|nos vemos)\b/i,"👋"],
+    [/\b(gracias|genial|buen[ií]simo|excelente|me encanta|de nada)\b/i,"😊"],
+    [/\b(te quiero|amor|coraz[oó]n|amigo|amiga)\b/i,"❤️"],
+    [/\b(jaja+|jeje+|jiji+|gracioso|chiste|risa)\b/i,"😂"],
+    [/\b(triste|llorar|pena|extra[ñn]o)\b/i,"😢"],
+    [/\b(enojad[oa]|odio|basta|furioso)\b/i,"😠"],
+    [/\b(perro|perrito|cachorro|coco)\b/i,"🐶"],
+    [/\b(gato|gatito|michi)\b/i,"🐱"],
+    [/\b(dinosaurios?|t[- ]?rex)\b/i,"🦖"],
+    [/\b(volc[aá]n(es)?)\b/i,"🌋"],
+    [/\b(planetas?|espacio|luna|sol|estrellas?|galaxia)\b/i,"🪐"],
+    [/\b(f[uú]tbol|gol|pelota|mundial|messi)\b/i,"⚽"],
+    [/\b(juegos?|jugar|videojuegos?|mario|minecraft)\b/i,"🎮"],
+    [/\b(m[uú]sica|canci[oó]n|cantar|bailar)\b/i,"🎵"],
+    [/\b(pizza|comida|comer|hambre|helado|torta)\b/i,"🍕"],
+    [/\b(dibujo|dibujar|pintar|colores?)\b/i,"🎨"],
+    [/\b(c[oó]digo|programar|programaci[oó]n|computadora|compu)\b/i,"💻"],
+    [/\b(escuela|estudiar|libro|leer|aprender)\b/i,"📚"],
+    [/\b(lluvia|llover|nube|tormenta)\b/i,"🌧️"],
+    [/\b(fiesta|cumplea[ñn]os|festejar)\b/i,"🎉"]
+  ];
+  const EMOJI=/(\p{Extended_Pictographic}\uFE0F?)/u;
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  function elegir(usuario,respuesta){
+    const espejo=EMOJI.exec(usuario||"");if(espejo)return espejo[1];
+    const junto=(usuario||"")+" "+respuesta;
+    for(const [re,e] of REGLAS)if(re.test(junto))return e;
+    return "";
+  }
+  const espera=setInterval(()=>{
+    if(!window.__frankersExtra||typeof window.agregar!=="function")return;
+    clearInterval(espera);const previo=window.agregar;
+    window.agregar=function(m){
+      if(m&&m.de==="frankers"&&typeof m.texto==="string"&&m.texto.trim()&&!window.__cancela&&!EMOJI.test(m.texto)){
+        const u=ok(()=>historial.slice().reverse().find(x=>x.de==="yo").texto)||"";
+        const e=elegir(u,m.texto);if(e)m.texto=m.texto.replace(/\s+$/,"")+" "+e;
+      }
+      return previo.call(this,m);
+    };
+  },300);
+  setTimeout(()=>clearInterval(espera),25000);
+  window.FrankersEmojis={elegir};
+})();
 
