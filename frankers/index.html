@@ -5271,6 +5271,9 @@ html{-webkit-text-size-adjust:100%}
 cd /tmp/prueba && cat > bloque3.html <<'EOF'
 <script>
 /* ===== Frankers siempre usa un emoji (de tu lista) según lo que se habla ===== */
+cd /tmp/prueba && cat > bloque3.html <<'EOF'
+<script>
+/* ===== Frankers siempre usa un emoji (de tu lista) según lo que se habla ===== */
 (function(){
   const CATS=[
     {re:/triste|llor|pena\b|\bsolo\b|\bsola\b|extra[ñn]o|perd[ií]|muri[oó]|duele|dolor|l[aá]stima|lamento/,e:["😭","😢","😞","😔","😥","🥲","😓"]},
@@ -5350,4 +5353,3 @@ for(const [u,r] of [['hola','Hola, ¿cómo andás?'],['estoy muy triste','Lo lam
  console.log(JSON.stringify(u).padEnd(34),'→',E(u,r));
 EOF
 node run8.js
-
