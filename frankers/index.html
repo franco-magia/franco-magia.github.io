@@ -5326,30 +5326,78 @@ cd /tmp/prueba && cat > bloque3.html <<'EOF'
   window.FrankersEmojis={elegir};
 })();
 </script>
-EOF
-python3 - <<'EOF'
-import re,subprocess
-s=open('/tmp/prueba/bloque3.html',encoding='utf-8').read()
-m=re.search(r'<script>(.*?)</script>',s,re.S)
-if m:
-  open('/tmp/prueba/b3.js','w',encoding='utf-8').write(m.group(1))
-  print(subprocess.run(['node','--check','/tmp/prueba/b3.js'],capture_output=True,text=True).stderr or 'sintaxis OK')
-b=open('/tmp/prueba/base.html',encoding='utf-8').read();f=open('/tmp/prueba/final2.html',encoding='utf-8').read();g=open('/tmp/prueba/bloque2.html',encoding='utf-8').read()
-open('/tmp/prueba/sitio/index.html','w',encoding='utf-8').write(b.replace('</body>',f+g+s+'</body>',1))
-EOF
-cat > run8.js <<'EOF'
-const fs=require('fs');const src=fs.readFileSync('b3.js','utf8');
-const suyos="😭😤😨😧😦😢😮‍💨😞😓🤑😔😒🙃😀😁😂🤣😃😄😆😅😉😊😋😎😍🥰😘😗😙🥲🤔🤩🤗🙂☺️😚😴🤨🤗😏😣😥😮😶😑🫡🤐😫🥱😪🫩😌🤤😝😜😛😔😒🫤🤯🥵😰😱🥶🫪😳😮‍💨😡🤮🤢🤕🤒🤬🤪";
-const seg=[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(suyos)].map(x=>x.segment.replace(/\uFE0F/g,''));
-const usados=new Set();
-const bloques=src.match(/e:\s*\[[\s\S]*?\]/g)||[];
-const m=bloques.join(',')+',["🙂","😊","😌","😉","😄","🙃"],["😄","😁","😃","😀"]';
-for(const e of [...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(m)].map(x=>x.segment)) if(/\p{Extended_Pictographic}/u.test(e)) usados.add(e.replace(/\uFE0F/g,''));
-const fuera=[...usados].filter(e=>!seg.includes(e));
-console.log('emojis que uso:',usados.size,'| fuera de tu lista:',fuera.length?fuera.join(' '):'ninguno');
-const w={};global.window=w;global.historial=[];global.setInterval=()=>0;global.setTimeout=()=>0;global.clearInterval=()=>{};
-eval(src);const E=w.FrankersEmojis.elegir;
-for(const [u,r] of [['hola','Hola, ¿cómo andás?'],['estoy muy triste','Lo lamento.'],['ME PICA TODO!!!','Uy, qué bronca.'],['tengo hambre, quiero pizza','Qué rico.'],['jajaja qué chiste','Me río.'],['cómo se llama un volcán?','No sé.'],['mirá 🔥','Uy.'],['dale','Ok.'],['tengo mucho sueño','Dormí.'],['qué miedo, un fantasma!','Uh.'],['estoy enfermo, tengo fiebre','Mejorate.'],['cuánto cuesta, es muy caro','Plata.']])
- console.log(JSON.stringify(u).padEnd(34),'→',E(u,r));
-EOF
-node run8.js
+<script>
+/* ===== Frankers siempre usa un emoji (de tu lista) según lo que se habla ===== */
+(function () {
+  const CATS = [
+    { re: /triste|llor|pena\b|\bsolo\b|\bsola\b|extra[ñn]o|perd[ií]|muri[oó]|duele|dolor|l[aá]stima|lamento/, e: ["😭", "😢", "😞", "😔", "😥", "🥲", "😓"] },
+    { re: /enoj|odio|basta|furios|bronca|rabia|harto|harta|molest|callate|maldit|horrible|idiota/, e: ["😤", "😡", "🤬", "😒", "😑", "😣"] },
+    { re: /miedo|susto|asust|terror|fantasma|monstruo|oscur|peligro|pesadilla|nervios|ansiedad/, e: ["😨", "😧", "😦", "😰", "😱", "😳"] },
+    { re: /cansad|sue[ñn]o|dormir|aburrid|fiaca|flojera|descans|agotad|\buf\b|\bufa\b/, e: ["😮‍💨", "😪", "😴", "🥱", "😫", "🫩"] },
+    { re: /te quiero|\bamor\b|cari[ñn]o|abrazo|beso|amig[oa]|querid|coraz[oó]n|mi vida/, e: ["😍", "🥰", "😘", "😗", "😙", "😚", "🤗", "☺️"] },
+    { re: /copado|crack|campe[oó]n|\bcapo\b|incre[ií]ble|ganador|\brey\b|\breina\b|genial|buen[ií]simo|excelente/, e: ["😎", "🤩", "🫡", "😏"] },
+    { re: /\bwow\b|no puede ser|en serio|sorpresa|inesperado|mentira|imposible|explot/, e: ["😮", "🤯", "😳", "😱"] },
+    { re: /pizza|comida|comer|hambre|\brico\b|helado|torta|chocolate|asado|empanada|milanesa|dulce|sabroso|delicioso/, e: ["😋", "🤤", "😝", "😛"] },
+    { re: /chiste|\bloc[oa]\b|gracioso|payaso|bobo|travieso|jaja|jeje|jiji/, e: ["😂", "🤣", "🤪", "😜", "😝", "😆"] },
+    { re: /enferm|fiebre|\btos\b|v[oó]mit|\basco\b|gripe|doctor|hospital|m[eé]dico|herida|lastim/, e: ["🤒", "🤕", "🤢", "🤮", "🥵", "🥶"] },
+    { re: /plata|dinero|millonari|pagar|precio|\bcaro\b|barato|comprar|vender|cr[eé]dito|gratis/, e: ["🤑"] },
+    { re: /tranqui|calma|\bpaz\b|relax|sin problema/, e: ["😌", "🙂", "☺️"] },
+    { re: /hola|holis|buenas|\bchau\b|adi[oó]s|feliz|alegr|divertid|gracias|\bbien\b|bueno|festej|cumple|fiesta|gan[eé]|\bgol\b|vamos|yupi|lindo|linda|bonito|jugar|juego/, e: ["😀", "😁", "😃", "😄", "😆", "😊", "😉", "🙂"] },
+    { re: /\?|por qu[eé]|c[oó]mo|qu[eé] es|cu[aá]l|ser[aá]|no s[eé]|quiz[aá]s|tal vez|pensar|duda|explic|dibuj|busc/, e: ["🤔", "🤨", "🙃", "🫤", "😶"] }
+  ];
+
+  const NEUTRAL = ["🙂", "😊", "😌", "😉", "😄", "🙃"];
+  const ALEGRE = ["😄", "😁", "😃", "😀"];
+  const EMOJI = /(\p{Extended_Pictographic}\uFE0F?)/u;
+  const azar = a => a[Math.floor(Math.random() * a.length)];
+  const ok = f => { try { return f(); } catch (e) { return undefined; } };
+
+  const cuenta = (re, t) => {
+    const flags = re.flags.includes("g") ? re.flags : re.flags + "g";
+    const finalFlags = flags.includes("i") ? flags : flags + "i";
+    return (t.match(new RegExp(re.source, finalFlags)) || []).length;
+  };
+
+  function elegir(usuario, respuesta) {
+    usuario = String(usuario || "");
+    respuesta = String(respuesta || "");
+    const suyo = EMOJI.exec(usuario);
+    if (suyo) return suyo[1];
+
+    let mejor = null, top = 0;
+    for (const c of CATS) {
+      const p = cuenta(c.re, usuario) * 2 + cuenta(c.re, respuesta);
+      if (p > top) {
+        top = p;
+        mejor = c;
+      }
+    }
+
+    let lista = mejor ? mejor.e : (/!/.test(usuario) ? ALEGRE : NEUTRAL);
+    const a = azar(lista);
+    const fuerte = /[!¡]{2,}/.test(usuario) || (usuario.replace(/[^A-ZÁÉÍÓÚÑ]/g, "").length >= 3 && usuario === usuario.toUpperCase());
+
+    if (fuerte || Math.random() < 0.3) {
+      const b = azar(lista.filter(x => x !== a));
+      if (b) return a + b;
+    }
+    return a;
+  }
+
+  const espera = setInterval(() => {
+    if (!window.__frankersExtra || typeof window.agregar !== "function") return;
+    clearInterval(espera);
+    const previo = window.agregar;
+    window.agregar = function (m) {
+      if (m && m.de === "frankers" && typeof m.texto === "string" && m.texto.trim() && !window.__cancela && !EMOJI.test(m.texto)) {
+        const u = ok(() => historial.slice().reverse().find(x => x.de === "yo").texto) || "";
+        m.texto = m.texto.replace(/\s+$/, "") + " " + elegir(u, m.texto);
+      }
+      return previo.call(this, m);
+    };
+  }, 300);
+
+  setTimeout(() => clearInterval(espera), 25000);
+  window.FrankersEmojis = { elegir };
+})();
+</script>
