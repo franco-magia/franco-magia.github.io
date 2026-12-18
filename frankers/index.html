@@ -5401,3 +5401,81 @@ cd /tmp/prueba && cat > bloque3.html <<'EOF'
   window.FrankersEmojis = { elegir };
 })();
 </script>
+<script>
+/* ===== Bloque 4: nadie borra tus letras + pulgar abajo = esa respuesta no se vuelve a usar ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const L="a-záéíóúüñ";
+
+  /* ---------- 1) Escudo: nada ni nadie puede borrar letras repetidas de lo que escribís ---------- */
+  const COLAPSA=new RegExp("(["+L+"])\\1+","gi"),HAYREP=new RegExp("(["+L+"])\\1","i");
+  const entrada=document.getElementById("entrada");
+  if(entrada&&!entrada.__escudo){
+    entrada.__escudo=true;
+    const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+    Object.defineProperty(entrada,"value",{configurable:true,enumerable:true,
+      get(){return d.get.call(this)},
+      set(v){const a=d.get.call(this);if(a&&HAYREP.test(a)&&v===a.replace(COLAPSA,"$1"))return;d.set.call(this,v)}});
+  }
+  const chat=document.getElementById("chat");
+  if(chat)new MutationObserver(ms=>{for(const r of ms)for(const n of r.addedNodes){
+    if(n.nodeType!==1||!n.classList.contains("yo")||n.classList.contains("fx-cola"))continue;
+    setTimeout(()=>{const t=n.__m&&n.__m.texto;
+      if(typeof t==="string"&&!n.children.length&&!n.classList.contains("fx-editando")&&n.textContent.trim()!==t.trim())n.textContent=t},150)}
+  }).observe(chat,{childList:true});
+
+  /* ---------- 2) Pulgar abajo: "¿Estás seguro?" y esa respuesta no se repite nunca más ---------- */
+  const KEY="frankers_prohibidas";
+  const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+  let prohibidas=ok(()=>JSON.parse(localStorage.getItem(KEY)||"[]"))||[];
+  const guardarLista=()=>ok(()=>localStorage.setItem(KEY,JSON.stringify(prohibidas.slice(-500))));
+  const esProhibida=t=>{const n=norm(t);return !!n&&prohibidas.some(p=>p===n||(p.length>=12&&n.length>=12&&(n.includes(p)||p.includes(n))))};
+  const SALIDAS=["Mmm, esa forma de decirlo ya no la uso. ¿Me lo preguntás de otra manera?","Prefiero no responder así. Probemos de nuevo: ¿me lo decís con otras palabras?"];
+  function envolverCerebro(){
+    const C=globalThis.FrankersCerebro&&FrankersCerebro.Cerebro;if(!C)return false;if(C.prototype.__prohibidas)return true;
+    C.prototype.__prohibidas=true;const previo=C.prototype.contestar;
+    C.prototype.contestar=function(m,o){
+      o=o||{};let r=previo.call(this,m,o);
+      for(let i=1;i<=10&&typeof r==="string"&&esProhibida(r);i++)r=previo.call(this,m,{...o,temperatura:Math.min(1.2,(o.temperatura??0.8)+0.06*i)});
+      if(typeof r==="string"&&esProhibida(r))r=SALIDAS[Math.floor(Math.random()*SALIDAS.length)];
+      window.__ultimoCrudo=r;return r;
+    };
+    return true;
+  }
+  function envolverAgregar(){
+    if(window.__crudoListo)return true;
+    if(!window.__frankersExtra||typeof window.agregar!=="function")return false;
+    window.__crudoListo=true;const previo=window.agregar;
+    window.agregar=function(m){
+      if(m&&m.de==="frankers"&&typeof m.texto==="string"&&window.__ultimoCrudo&&norm(m.texto).includes(norm(window.__ultimoCrudo)))m.crudo=window.__ultimoCrudo;
+      return previo.apply(this,arguments);
+    };
+    return true;
+  }
+  const reloj=setInterval(()=>{if(envolverCerebro()&envolverAgregar())clearInterval(reloj)},300);
+  setTimeout(()=>clearInterval(reloj),25000);
+
+  const AVISO="¿Estás seguro? Frankers no te volverá a responder de esa manera.";
+  function respuestaDe(panel){const fila=panel.previousElementSibling,burbuja=fila&&fila.previousElementSibling;return burbuja&&burbuja.__m}
+  function prohibir(panel){
+    const m=respuestaDe(panel),n=norm(m&&(m.crudo||m.texto));
+    if(n&&!prohibidas.includes(n)){prohibidas.push(n);guardarLista()}
+    setTimeout(()=>{if(panel.isConnected)panel.textContent="Listo. Frankers no te va a volver a responder de esa manera. 🚫"},0);
+    ok(()=>actividad("🚫","Anotado: esa respuesta no se vuelve a usar"));
+  }
+  document.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest(".fx-motivos button");if(!b)return;
+    const panel=b.closest(".fx-motivos"),t=b.textContent.trim(),inp=panel.querySelector("input");
+    if(t.startsWith("Otro"))return;if(t==="Enviar"&&inp&&!inp.value.trim())return;
+    if(!confirm(AVISO)){e.stopImmediatePropagation();e.preventDefault();return}
+    prohibir(panel);
+  },true);
+  document.addEventListener("keydown",e=>{
+    const i=e.target;if(e.key!=="Enter"||!i||i.tagName!=="INPUT"||!i.closest||!i.closest(".fx-motivos")||!i.value.trim())return;
+    const panel=i.closest(".fx-motivos");
+    if(!confirm(AVISO)){e.stopImmediatePropagation();e.preventDefault();return}
+    prohibir(panel);
+  },true);
+  window.FrankersProhibidas={lista:()=>prohibidas.slice(),borrar(){prohibidas=[];guardarLista()},esProhibida};
+})();
+</script>
