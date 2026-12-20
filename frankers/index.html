@@ -4572,6 +4572,103 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   window.FrankersLetras={recortar};
 })();
 </script>
+  <style>
+/* ===== Cerebro: los contadores suben en vivo ===== */
+#cfCuantosSig,#cfCuantasPalabras{display:inline-block}
+.fx-sube{animation:fxSube .5s ease}
+@keyframes fxSube{0%{transform:scale(1)}40%{transform:scale(1.4);color:#7dffb0}100%{transform:scale(1)}}
+.fx-mas{display:inline-block;margin-left:4px;font-size:.8em;font-weight:700;color:#7dffb0;animation:fxMas 1.3s ease forwards}
+@keyframes fxMas{0%{opacity:0;transform:translateY(4px)}20%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+</style>
+<script>
+/* ===== Cerebro: apenas aprende un significado nuevo, el número sube de a una palabra ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const fmt=n=>n.toLocaleString("es-AR"),num=t=>parseInt(String(t).replace(/\D/g,""),10);
+  const TXT=Object.getOwnPropertyDescriptor(Node.prototype,"textContent");
+  const contadores=[
+    {id:"cfCuantosSig",leer:()=>cuantosSignificados(),meta:null,ultimo:null},
+    {id:"cfCuantasPalabras",leer:()=>gramatica?gramatica.base.size:cerebro.palabras.length,meta:null,ultimo:null}
+  ];
+  function subio(c,nuevo){
+    if(c.ultimo!==null&&nuevo>c.ultimo){
+      const el=document.getElementById(c.id);
+      if(el){const s=document.createElement("span");s.className="fx-mas";s.textContent="+"+(nuevo-c.ultimo);el.after(s);setTimeout(()=>s.remove(),1400)}
+    }
+    if(c.ultimo===null||nuevo>c.ultimo)c.ultimo=nuevo;
+  }
+  function vigilar(c){
+    const el=document.getElementById(c.id);if(!el||el.__fx)return;el.__fx=true;
+    Object.defineProperty(el,"textContent",{configurable:true,
+      get(){return TXT.get.call(this)},
+      set(v){
+        const n=num(v),a=num(TXT.get.call(this));
+        if(!isNaN(n)&&!isNaN(a)&&n>a){c.meta=Math.max(c.meta||0,n);subio(c,n)}
+        else{TXT.set.call(this,v);if(!isNaN(n)){c.meta=n;c.ultimo=n}}
+      }});
+  }
+  function refrescar(){
+    for(const c of contadores){
+      vigilar(c);
+      const v=ok(c.leer);if(typeof v!=="number")continue;
+      if(c.ultimo===null)c.ultimo=v;
+      if(c.meta===null||v>c.meta){c.meta=v;subio(c,v)}
+    }
+  }
+  function animar(){
+    for(const c of contadores){
+      if(c.meta===null)continue;
+      const el=document.getElementById(c.id);if(!el)continue;
+      const actual=num(TXT.get.call(el));
+      if(isNaN(actual)){TXT.set.call(el,fmt(c.meta));continue}
+      if(actual>=c.meta)continue;
+      const paso=Math.max(1,Math.ceil((c.meta-actual)/15));
+      TXT.set.call(el,fmt(Math.min(c.meta,actual+paso)));
+      el.classList.remove("fx-sube");void el.offsetWidth;el.classList.add("fx-sube");
+    }
+  }
+  setInterval(refrescar,400);setInterval(animar,70);
+  const espera=setInterval(()=>{
+    if(typeof ok(()=>aprenderPalabra)!=="function"||window.__sigListo)return;
+    window.__sigListo=true;clearInterval(espera);const previo=aprenderPalabra;
+    window.aprenderPalabra=async function(){const r=await previo.apply(this,arguments);refrescar();return r};
+  },300);
+  setTimeout(()=>clearInterval(espera),25000);
+})();
+</script>
+  <style>
+/* ===== La página se adapta a la medida y a la dirección del aparato ===== */
+html{--fx-vh:1vh}
+#chat .msg.yo{margin-left:clamp(0px,14vw,5cm)}
+#chat .msg.frankers{margin-right:clamp(0px,14vw,5cm)}
+@media (min-width:641px){.lateral{width:clamp(210px,19vw,300px)}}
+@media (min-width:1600px){html{font-size:17px}}
+@media (min-width:2200px){html{font-size:19px}}
+dialog{max-height:calc(var(--fx-vh)*94)}
+html.fx-baja header{padding-top:6px;padding-bottom:6px}
+html.fx-baja main.chat{padding-top:4px;padding-bottom:4px}
+html.fx-baja .inicio{transform:scale(.7);margin:0}
+html.fx-baja .sugerencias{display:none}
+</style>
+<script>
+/* ===== Mide el aparato: ancho, alto y si está parado o acostado ===== */
+(function(){
+  const H=document.documentElement;
+  function medir(){
+    const W=innerWidth,A=innerHeight,vv=window.visualViewport,alto=vv?vv.height:A,horizontal=W>A;
+    H.classList.toggle("fx-horizontal",horizontal);H.classList.toggle("fx-vertical",!horizontal);
+    ["xs","sm","md","lg","xl","xxl"].forEach(c=>H.classList.remove("fx-"+c));
+    H.classList.add("fx-"+(W<400?"xs":W<640?"sm":W<1024?"md":W<1600?"lg":W<2200?"xl":"xxl"));
+    H.classList.toggle("fx-baja",A<=500&&horizontal);
+    H.style.setProperty("--fx-ancho",W+"px");H.style.setProperty("--fx-alto",A+"px");H.style.setProperty("--fx-vh",(alto/100)+"px");
+    H.dataset.orientacion=horizontal?"horizontal":"vertical";H.dataset.medida=W+"x"+A;
+  }
+  medir();
+  ["resize","orientationchange"].forEach(e=>addEventListener(e,()=>{medir();setTimeout(medir,120)}));
+  if(window.visualViewport)visualViewport.addEventListener("resize",medir);
+  if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",()=>setTimeout(medir,120));
+})();
+</script>
 </body>
 </html>
 
@@ -4810,12 +4907,6 @@ if (e.key === "Enter" && !e.shiftKey) revisarCampo();
 document.addEventListener("click", e => {
 if (e.target.closest("button")) revisarCampo();
 }, true);
-
-const REACCIONES = {
-feliz: ["¡Wiii, qué alegría! ", "¡Te noto re contento! ", "¡Yeee! "],
-enojo: ["Uy, te noto enojado. Tranqui. ", "Epa, ¿pasó algo? ", "Uff, respirá hondo. "],
-sorpresa: ["¡Wow, qué grito! ", "¡Ay, me asustaste! ", "¡Qué intensidad! "]
-};
 
 let ultimoMensaje = "";
 new MutationObserver(cambios => {
