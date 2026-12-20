@@ -4669,6 +4669,76 @@ html.fx-baja .sugerencias{display:none}
   if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",()=>setTimeout(medir,120));
 })();
 </script>
+  <style>
+/* ===== Tarjetas del Cerebro: un +1 grande y los números que cambian vibran ===== */
+.cf-dato{position:relative}
+.fx-d{display:inline}
+.fx-d.fx-vibra{display:inline-block;color:#7dffb0 !important;-webkit-text-fill-color:#7dffb0 !important;animation:fxVibra .45s ease both}
+@keyframes fxVibra{0%{transform:translate(0,0) scale(1)}15%{transform:translate(-3px,-2px) rotate(-10deg) scale(1.35)}30%{transform:translate(3px,2px) rotate(10deg) scale(1.35)}45%{transform:translate(-3px,1px) rotate(-8deg) scale(1.3)}60%{transform:translate(3px,-1px) rotate(8deg) scale(1.25)}80%{transform:translate(-1px,1px) rotate(-3deg) scale(1.1)}100%{transform:none}}
+.fx-grande{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:3;
+ font-family:"Fredoka",sans-serif;font-weight:700;line-height:1;color:#8dffc0;text-shadow:0 0 18px rgba(125,255,176,.7);animation:fxGrande 1.05s ease forwards}
+@keyframes fxGrande{0%{opacity:0;transform:rotate(-28deg) scale(.3)}20%{opacity:.62;transform:rotate(-14deg) scale(1.12)}55%{opacity:.5;transform:rotate(-12deg) scale(1)}100%{opacity:0;transform:rotate(-10deg) scale(1.35)}}
+</style>
+<script>
+/* ===== Tarjetas del Cerebro: sirve para todo lo que le sume palabras (estudiar, diccionario, enseñarle, Turbo, charlas) ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const fmt=n=>n.toLocaleString("es-AR"),num=t=>parseInt(String(t).replace(/\D/g,""),10);
+  const tarjetas=[
+    {clave:"Significados",leer:()=>cuantosSignificados(),mostrado:null,animando:false},
+    {clave:"Palabras que usa",leer:()=>cerebro.palabras.length,mostrado:null,animando:false}
+  ];
+  const buscar=c=>[...document.querySelectorAll("#cfDatos .cf-dato")].find(d=>{const l=d.querySelector(".l");return l&&l.textContent.includes(c.clave)});
+  const visible=card=>{const d=card.closest("dialog");return d?d.open:true};
+  const sonido=n=>ok(()=>window.FrankersSonido.tic(n));
+  function pintar(n,texto){
+    n.textContent="";
+    for(const ch of texto){const s=document.createElement("span");s.className="fx-d";s.textContent=ch;n.append(s)}
+    n.__fx=true;
+  }
+  function cambiar(c,card,hasta){ // solo vibran (y suenan) los números que cambian
+    if(!card.isConnected){c.mostrado=ok(c.leer)??c.mostrado;c.animando=false;return}
+    const n=card.querySelector(".n");if(!n)return;
+    const a=fmt(c.mostrado),b=fmt(hasta);
+    if(!n.__fx||a.length!==b.length||n.children.length!==a.length){
+      pintar(n,b);[...n.children].forEach(s=>{s.classList.add("fx-vibra");setTimeout(()=>s.classList.remove("fx-vibra"),480)});sonido(+b[b.length-1]||0);
+    }else{
+      [...n.children].forEach((s,i)=>{
+        if(a[i]===b[i])return;
+        s.classList.add("fx-vibra");
+        setTimeout(()=>sonido(+b[i]||0),(b.length-1-i)*60);
+        setTimeout(()=>{s.textContent=b[i]},140);
+        setTimeout(()=>s.classList.remove("fx-vibra"),480);
+      });
+    }
+    c.mostrado=hasta;
+  }
+  function animar(c,card,N,hasta){
+    c.animando=true;
+    const g=document.createElement("div");g.className="fx-grande";g.textContent="+"+fmt(N);
+    g.style.fontSize=Math.max(28,Math.min(card.clientHeight*0.85,card.clientWidth/(g.textContent.length*0.62)))+"px";
+    card.append(g);
+    setTimeout(()=>cambiar(c,card,hasta),500);
+    setTimeout(()=>{g.remove();c.animando=false},1050);
+  }
+  function tic(){
+    for(const c of tarjetas){
+      const card=buscar(c);if(!card)continue;
+      const n=card.querySelector(".n");if(!n)continue;
+      const real=ok(c.leer);if(typeof real!=="number")continue;
+      if(c.mostrado===null)c.mostrado=num(n.textContent)||real;
+      if(!visible(card)){if(!c.animando)c.mostrado=real;continue}
+      if(!n.__fx){
+        if(c.animando){c.animando=false;c.mostrado=real;document.querySelectorAll(".fx-grande").forEach(x=>x.remove())}
+        pintar(n,fmt(c.mostrado));
+      }
+      if(real<c.mostrado){c.mostrado=real;pintar(n,fmt(real));continue}
+      if(real>c.mostrado&&!c.animando)animar(c,card,real-c.mostrado,real);
+    }
+  }
+  setInterval(tic,300);
+})();
+</script>
 </body>
 </html>
 
