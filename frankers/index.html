@@ -5006,6 +5006,68 @@ html.fx-baja .sugerencias{display:none}
   new MutationObserver(()=>bus.classList.toggle("fxb-ver",bus.open&&!bus.classList.contains("con-resultados"))).observe(bus,{attributes:true,attributeFilter:["open"]});
 })();
 </script>
+  <script>
+/* ===== Charlas que se amontonan: muchas, y que no se pierdan nunca ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const MAX_CHARLAS=1000,MAX_MENSAJES=500;
+
+  /* 1) Más charlas (hasta 1000) y más mensajes por charla (hasta 500). Era 60 y 80. */
+  if(typeof guardarHistorial==="function"&&!window.__charlasMas){
+    window.__charlasMas=true;
+    window.guardarHistorial=function(){
+      historial=historial.slice(-MAX_MENSAJES);
+      if(!historial.length&&!charlaActual)return;
+      let c=charlas.find(x=>x.id===charlaActual);
+      if(!c){c={id:"c"+Date.now()+Math.floor(Math.random()*1000),titulo:"",creada:Date.now(),actualizada:Date.now(),mensajes:[]};charlas.push(c);charlaActual=c.id}
+      c.mensajes=historial;c.actualizada=Date.now();
+      if(!c.titulo||c.tituloAuto){const primero=historial.find(m=>m.de==="yo");if(primero){c.titulo=primero.texto.replace(/\s+/g," ").slice(0,40)+(primero.texto.length>40?"…":"");c.tituloAuto=true}}
+      charlas=charlas.filter(x=>x.mensajes.length).sort((a,b)=>b.actualizada-a.actualizada).slice(0,MAX_CHARLAS);
+      guardarCharlas();
+    };
+  }
+
+  /* 2) Copia de seguridad en otro lugar del navegador (IndexedDB), que tiene muchísimo más espacio */
+  let dbP=null;
+  const db=()=>dbP||(dbP=new Promise((res,rej)=>{const r=indexedDB.open("frankers-charlas",1);r.onupgradeneeded=()=>r.result.createObjectStore("datos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const escribirDB=async(k,v)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction("datos","readwrite");t.objectStore("datos").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+  const leerDB=async k=>{const d=await db();return new Promise((res,rej)=>{const q=d.transaction("datos").objectStore("datos").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+  let tm=null,avisado=false;
+  function respaldar(){
+    clearTimeout(tm);
+    tm=setTimeout(()=>{ok(()=>escribirDB("charlas",{charlas:JSON.parse(JSON.stringify(charlas)),actual:charlaActual,t:Date.now()}).catch(()=>{}))},250);
+  }
+  if(typeof guardarCharlas==="function"&&!window.__charlasResp){
+    window.__charlasResp=true;const previo=guardarCharlas;
+    window.guardarCharlas=function(){
+      const r=previo.apply(this,arguments);
+      try{localStorage.setItem("frankers-charlas",JSON.stringify(charlas))}
+      catch(e){if(!avisado){avisado=true;ok(()=>actividad("⚠️","El navegador está lleno, pero tus charlas se guardan igual en otro lugar"))}}
+      respaldar();return r;
+    };
+  }
+
+  /* 3) Al abrir: si faltan charlas en la lista, se recuperan de la copia */
+  (async function restaurar(){
+    try{
+      const b=await leerDB("charlas");if(!b||!Array.isArray(b.charlas))return;
+      const ids=new Set(charlas.map(c=>c.id));
+      const faltan=b.charlas.filter(c=>c&&c.id&&!ids.has(c.id)&&Array.isArray(c.mensajes)&&c.mensajes.length);
+      if(!faltan.length)return;
+      charlas=[...charlas,...faltan].sort((a,b)=>b.actualizada-a.actualizada).slice(0,MAX_CHARLAS);
+      guardarCharlas();
+      ok(()=>actividad("🗂️","Recuperé "+faltan.length+(faltan.length===1?" charla":" charlas")));
+    }catch(e){}
+  })();
+
+  /* 4) Para ver qué ocupa el lugar del navegador: escribí FrankersCharlas.espacio() en la consola */
+  window.FrankersCharlas={
+    espacio(){const f=[];let total=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),n=((localStorage.getItem(k)||"").length*2)/1024;total+=n;f.push([k,Math.round(n)+" KB"])}
+      f.sort((a,b)=>parseInt(b[1])-parseInt(a[1]));return{total:Math.round(total)+" KB de unos 5000 KB",claves:f.slice(0,8)}},
+    cuantas:()=>charlas.length
+  };
+})();
+</script>
 </body>
 </html>
 
