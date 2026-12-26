@@ -4951,6 +4951,61 @@ html.fx-baja .sugerencias{display:none}
   window.FrankersApps={abrir,cerrar};
 })();
 </script>
+  <style>
+/* ===== Aplicaciones: colores del Turbo encendido (naranja y rosa) ===== */
+#fxApps{background:radial-gradient(120% 70% at 85% 85%,#ff6ad5 0%,rgba(255,106,213,0) 55%),radial-gradient(110% 70% at 8% 95%,#ffb020 0%,rgba(255,176,32,0) 55%),linear-gradient(180deg,#2a0a1f 0%,#6b1d2f 42%,#b3471e 100%) !important}
+.fxa-ola{background:radial-gradient(60% 40% at 30% 70%,rgba(255,176,32,.5),transparent 70%),radial-gradient(50% 35% at 75% 60%,rgba(255,106,213,.5),transparent 70%) !important}
+.fxa-app.fxa-cara .fxa-ic{background:linear-gradient(135deg,#ffb020,#ff6ad5) !important;box-shadow:0 0 26px rgba(255,176,32,.75),inset 0 0 0 4px rgba(255,255,255,.4) !important}
+.fxa-barra{background:rgba(42,10,31,.86) !important;box-shadow:0 0 0 2px rgba(255,176,32,.85),0 0 24px rgba(255,106,213,.55) !important}
+.fxa-barra .ir{background:linear-gradient(135deg,#ffb020,#ff6ad5) !important;color:#1a0f00 !important}
+.fxa-dots b.on{background:#ffb020 !important}
+.fxa-caja{background:linear-gradient(160deg,#4a1730,#2a0a1f) !important}
+.fxa-cal span.hoy{background:linear-gradient(135deg,#ffb020,#ff6ad5) !important;color:#1a0f00}
+.fxa-teclas button{background:#6b2a3f !important}.fxa-teclas button.fn{background:#8a3a55 !important}.fxa-teclas button.op{background:linear-gradient(135deg,#ffb020,#ff8a3a) !important;color:#1a0f00}
+.fxa-pant{background:#1d0714 !important}
+
+/* ===== Cajón: arrastrar desde Buscafrankers hacia abajo vuelve a Aplicaciones ===== */
+#dlgBusca .fxb-volver{display:none}
+#dlgBusca.fxb-ver .fxb-volver{display:block}
+.fxb-volver{position:sticky;bottom:10px;margin:0 auto;width:max-content;font-size:.78rem;opacity:.7;pointer-events:none;text-align:center;padding:4px 12px}
+</style>
+<script>
+/* ===== Aplicaciones <-> Buscafrankers: se va y se vuelve como un cajón ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const bus=document.getElementById("dlgBusca");
+  if(!bus||bus.__cajon)return;bus.__cajon=true;
+  let g0=null,eje=null,dx=0,dy=0,vengoDeApps=false;
+  const recordar=()=>{vengoDeApps=true};
+  document.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("#fxApps");
+    if(b&&e.target.closest(".fxa-app,.fxa-barra .ir"))setTimeout(()=>{if(bus.open)recordar()},500);
+  },true);
+  document.addEventListener("keydown",e=>{if(e.key==="ArrowUp"&&document.getElementById("fxApps")&&!document.getElementById("fxApps").hidden)setTimeout(()=>{if(bus.open)recordar()},500)},true);
+  document.addEventListener("wheel",e=>{const p=document.getElementById("fxApps");if(p&&!p.hidden&&e.deltaY>40)setTimeout(()=>{if(bus.open)recordar()},900)},true);
+  const volver=()=>{
+    if(!bus.open)return;
+    bus.close();vengoDeApps=false;
+    setTimeout(()=>ok(()=>window.FrankersApps.abrir()),160);
+  };
+  const arriba=()=>{const c=document.getElementById("bfCuerpo");return !c||bus.scrollTop<=2};
+  const ini=(x,y,t)=>{if(t.closest&&t.closest("input,textarea,button,a,select,.bf-barra"))return;g0={x,y,sc:bus.scrollTop};eje=null;dx=dy=0};
+  const mov=(x,y)=>{if(!g0)return;dx=x-g0.x;dy=y-g0.y;if(!eje&&(Math.abs(dx)>8||Math.abs(dy)>8))eje=Math.abs(dy)>Math.abs(dx)?"y":"x"};
+  const fin=()=>{if(!g0)return;if(eje==="y"&&dy>90&&g0.sc<=2&&arriba())volver();g0=null;eje=null};
+  bus.addEventListener("touchstart",e=>{const t=e.touches[0];ini(t.clientX,t.clientY,e.target)},{passive:true});
+  bus.addEventListener("touchmove",e=>{const t=e.touches[0];mov(t.clientX,t.clientY)},{passive:true});
+  bus.addEventListener("touchend",fin);bus.addEventListener("touchcancel",fin);
+  let apretado=false;
+  bus.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;apretado=true;ini(e.clientX,e.clientY,e.target)});
+  addEventListener("pointermove",e=>{if(apretado&&e.pointerType!=="touch")mov(e.clientX,e.clientY)});
+  addEventListener("pointerup",e=>{if(apretado&&e.pointerType!=="touch"){apretado=false;fin()}});
+  bus.addEventListener("wheel",e=>{if(bus.open&&e.deltaY<-60&&arriba()&&!bus.__r){bus.__r=1;setTimeout(()=>bus.__r=0,900);volver()}},{passive:true});
+  bus.addEventListener("keydown",e=>{if(e.key==="ArrowDown"&&e.target===bus)volver()});
+  const aviso=document.createElement("div");aviso.className="fxb-volver";aviso.textContent="⌄ Arrastrá hacia abajo para volver a Aplicaciones";
+  const cuerpo=document.getElementById("bfCuerpo");if(cuerpo)cuerpo.append(aviso);
+  new MutationObserver(()=>bus.classList.toggle("fxb-ver",bus.open&&!bus.classList.contains("con-resultados"))).observe(bus,{attributes:true,attributeFilter:["open"]});
+})();
+</script>
 </body>
 </html>
 
