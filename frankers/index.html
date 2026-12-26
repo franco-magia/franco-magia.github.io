@@ -4739,6 +4739,218 @@ html.fx-baja .sugerencias{display:none}
   setInterval(tic,300);
 })();
 </script>
+  <style>
+/* ===== Aplicaciones de Frankers: pantalla de inicio con páginas que se deslizan ===== */
+#fxApps{position:fixed;inset:0;z-index:99998;overflow:hidden;color:#fff;font-family:"Nunito",system-ui,sans-serif;touch-action:pan-y;
+ background:radial-gradient(120% 70% at 85% 80%,#e23fcf 0%,rgba(226,63,207,0) 55%),radial-gradient(110% 70% at 10% 95%,#2fd0ff 0%,rgba(47,208,255,0) 50%),linear-gradient(180deg,#0a0640 0%,#1b0a6b 45%,#2a0f80 100%)}
+#fxApps[hidden]{display:none}
+.fxa-ola{position:absolute;inset:0;pointer-events:none;opacity:.55;background:radial-gradient(60% 40% at 30% 70%,rgba(255,80,220,.45),transparent 70%),radial-gradient(50% 35% at 75% 60%,rgba(80,170,255,.45),transparent 70%);animation:fxaOla 14s ease-in-out infinite alternate}
+@keyframes fxaOla{from{transform:translate(-3%,2%) scale(1)}to{transform:translate(3%,-2%) scale(1.08)}}
+.fxa-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;cursor:pointer;z-index:5;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.28);color:#fff;font-size:21px;line-height:1}
+.fxa-hora{position:absolute;top:max(14px,env(safe-area-inset-top));left:22px;font-weight:800;font-size:1.15rem;z-index:5}
+.fxa-pistas{position:absolute;inset:0;display:flex;width:300%;height:100%;transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.fxa-pistas.arrastra{transition:none}
+.fxa-pag{flex:0 0 33.3333%;height:100%;display:flex;align-items:center;justify-content:center;padding:70px 18px 150px;box-sizing:border-box}
+.fxa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(16px,4vh,38px) clamp(14px,6vw,70px);width:min(520px,100%);justify-items:center}
+.fxa-app{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#fff;cursor:pointer;font:inherit;font-weight:700;font-size:.95rem;text-shadow:0 1px 6px rgba(0,0,0,.6);padding:4px;transition:transform .18s ease}
+.fxa-app:hover,.fxa-app:focus-visible{transform:scale(1.08);outline:none}
+.fxa-app:active{transform:scale(.94)}
+.fxa-ic{width:clamp(72px,17vmin,118px);height:clamp(72px,17vmin,118px);border-radius:24%;display:grid;place-items:center;font-size:clamp(2.2rem,7vmin,3.6rem);box-shadow:0 8px 22px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.25);background:var(--c,rgba(255,255,255,.2))}
+.fxa-app.fxa-cara .fxa-ic{border-radius:50%;background:linear-gradient(135deg,#ff2fe0,#8a5cff 55%,#2fd0ff);width:clamp(96px,24vmin,150px);height:clamp(96px,24vmin,150px);gap:9%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(200,107,255,.7),inset 0 0 0 4px rgba(255,255,255,.35)}
+.fxa-app.fxa-cara .fxa-ic i{width:17%;height:34%;border-radius:50%;background:#fff;display:block}
+.fxa-dots{position:absolute;left:0;right:0;bottom:max(86px,calc(env(safe-area-inset-bottom) + 76px));display:flex;gap:9px;justify-content:center;z-index:4}
+.fxa-dots b{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);transition:all .25s}
+.fxa-dots b.on{background:#fff;transform:scale(1.25)}
+.fxa-barra{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - 32px));display:flex;align-items:center;gap:8px;z-index:5;padding:8px 8px 8px 16px;border-radius:999px;
+ background:rgba(14,8,48,.82);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px rgba(120,170,255,.75),0 0 24px rgba(160,110,255,.5)}
+.fxa-barra input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font:inherit;font-size:1rem}
+.fxa-barra input::placeholder{color:#a79fd0}
+.fxa-barra .lupa{opacity:.85}
+.fxa-barra .borrar{background:none;border:0;color:#fff;font-size:1.1rem;cursor:pointer;opacity:.8}
+.fxa-barra .ir{border:0;cursor:pointer;color:#fff;font-weight:800;font:inherit;font-weight:800;padding:10px 22px;border-radius:999px;background:linear-gradient(135deg,#4fd8ff,#8a5cff 60%,#c86bff)}
+.fxa-subir{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px);transform:translateX(-50%);z-index:4;font-size:.78rem;opacity:.75;text-shadow:0 1px 4px #000;pointer-events:none}
+#fxApps.fxa-baja .fxa-pag{padding-top:52px;padding-bottom:128px}
+#fxApps.fxa-baja .fxa-grid{grid-template-columns:repeat(3,1fr)}
+#fxApps.fxa-baja .fxa-ic{width:clamp(54px,15vh,84px);height:clamp(54px,15vh,84px)}
+#fxApps.fxa-baja .fxa-app.fxa-cara .fxa-ic{width:clamp(64px,18vh,100px);height:clamp(64px,18vh,100px)}
+#fxApps.fxa-baja .fxa-subir{display:none}
+/* Reloj / Calendario / Calculadora */
+.fxa-ven{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(5,2,30,.78);backdrop-filter:blur(8px);padding:16px;animation:fxaVen .25s ease}
+.fxa-ven[hidden]{display:none}
+@keyframes fxaVen{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.fxa-caja{position:relative;width:min(360px,100%);max-height:90%;overflow:auto;border-radius:26px;padding:22px 18px 18px;background:linear-gradient(160deg,#241a5c,#160f3d);border:1px solid rgba(255,255,255,.2);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.fxa-cerrar{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:17px;cursor:pointer}
+.fxa-caja h3{margin:0 0 12px;font-family:"Fredoka",sans-serif;font-size:1.3rem;text-align:center}
+.fxa-reloj{display:block;margin:0 auto 10px;width:190px;height:190px}
+.fxa-digital{text-align:center;font-family:"Fredoka",sans-serif;font-size:2.1rem;font-weight:700;letter-spacing:1px}
+.fxa-fecha{text-align:center;opacity:.8;margin-top:2px}
+.fxa-cal-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fxa-cal-cab button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:1rem}
+.fxa-cal-cab b{font-family:"Fredoka",sans-serif;text-transform:capitalize}
+.fxa-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:.9rem}
+.fxa-cal i{font-style:normal;opacity:.6;font-size:.75rem;padding:4px 0}
+.fxa-cal span{padding:7px 0;border-radius:10px}.fxa-cal span.hoy{background:linear-gradient(135deg,#4fd8ff,#8a5cff);font-weight:800}
+.fxa-pant{background:#0d0830;border-radius:14px;padding:10px 12px;text-align:right;font-size:1.9rem;min-height:3.1rem;overflow:hidden;font-family:"Fredoka",sans-serif;margin-bottom:6px}
+.fxa-pant small{display:block;opacity:.55;font-size:.9rem;min-height:1.1rem}
+.fxa-teclas{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.fxa-teclas button{border:0;border-radius:14px;padding:13px 0;font:inherit;font-size:1.2rem;font-weight:700;cursor:pointer;color:#fff;background:#3a2f7a}
+.fxa-teclas button.op{background:#ff9f1c}.fxa-teclas button.fn{background:#5b5290}
+.fxa-teclas button:active{filter:brightness(1.3)}
+</style>
+<script>
+/* ===== Aplicaciones de Frankers ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const snd=n=>ok(()=>window.FrankersSonido.sonar(n));
+  const click=id=>ok(()=>document.getElementById(id).click());
+  const dlg=id=>document.getElementById(id);
+  let panel,pistas,dots,barra,campo,ven,pag=0,dx=0,dy=0,t0=null,eje=null;
+
+  /* ---------- Las apps (la 1ª página es la de la foto) ---------- */
+  const APPS=[
+    [
+      {n:"Frankers",cara:1,hacer:()=>salir(()=>{})},
+      {n:"Reloj",ic:"🕒",c:"#f4f4f6",hacer:()=>abrirReloj()},
+      {n:"Calendario",ic:"📅",c:"#f4f4f6",hacer:()=>abrirCalendario()},
+      {n:"Calculadora",ic:"🧮",c:"#262626",hacer:()=>abrirCalculadora()},
+      {n:"Wikiccionario",ic:"📖",c:"#e7f7ec",hacer:()=>buscarEn("dic","Buscá una palabra…")},
+      {n:"Wikipedia",ic:"🌍",c:"#f4f4f6",hacer:()=>buscarEn("wiki","Buscá en Wikipedia…")}
+    ],
+    [
+      {n:"Buscafrankers",ic:"🔎",c:"rgba(79,216,255,.35)",hacer:()=>salir(()=>click("btnBusca"))},
+      {n:"Cerebro",ic:"🧠",c:"rgba(255,95,200,.35)",hacer:()=>salir(()=>click("btnCerebro"))},
+      {n:"Mi compu",ic:"📁",c:"rgba(111,240,168,.35)",hacer:()=>salir(()=>click("btnCompu"))},
+      {n:"Llamar",ic:"📞",c:"rgba(255,95,122,.35)",hacer:()=>salir(()=>click("btnLlamada"))},
+      {n:"Turbo",ic:"⚡",c:"rgba(255,176,32,.4)",hacer:()=>salir(()=>click("btnTurbo"))},
+      {n:"Modelos",ic:"🤖",c:"rgba(138,92,255,.4)",hacer:()=>salir(()=>click("btnModelos"))}
+    ],
+    [
+      {n:"Pintor",ic:"🎨",c:"rgba(255,154,60,.4)",hacer:()=>salir(()=>{const i=dlg("entrada");if(i){i.value="Dibujá ";i.focus()}})},
+      {n:"Cuentas",ic:"➗",c:"rgba(61,155,255,.4)",hacer:()=>salir(()=>{const i=dlg("entrada");if(i){i.value="¿Cuánto es ";i.focus()}})},
+      {n:"Trivia",ic:"🎮",c:"rgba(255,106,213,.4)",hacer:()=>salir(()=>ok(()=>enviar("Juguemos a la trivia")))},
+      {n:"Lo que aprendí",ic:"⭐",c:"rgba(200,107,255,.4)",hacer:()=>salir(()=>{click("btnBusca");setTimeout(()=>ok(()=>mostrarTodoLoAprendido()),120)})},
+      {n:"Charlas",ic:"💬",c:"rgba(138,92,255,.4)",hacer:()=>buscarEn("charlas","Buscá en tus charlas…")}
+    ]
+  ];
+  function salir(f){cerrar();setTimeout(()=>ok(f),120)}
+  function buscarEn(modo,ph){
+    cerrar();setTimeout(()=>{click("btnBusca");setTimeout(()=>{ok(()=>elegirModoBusca(modo));const t=dlg("buscaTexto");if(t)t.placeholder=ph},60)},120);
+  }
+
+  /* ---------- Mini apps: Reloj, Calendario, Calculadora ---------- */
+  function ventana(titulo){
+    ven.textContent="";ven.hidden=false;
+    const caja=el("div","fxa-caja"),x=el("button","fxa-cerrar","✕");x.onclick=()=>{ven.hidden=true;ven.textContent="";clearInterval(ven.__t)};
+    caja.append(x,el("h3",null,titulo));ven.append(caja);return caja;
+  }
+  function abrirReloj(){
+    const c=ventana("Reloj");
+    c.insertAdjacentHTML("beforeend",'<svg class="fxa-reloj" viewBox="-100 -100 200 200"><circle r="96" fill="#fafafa"/>'+
+      [...Array(12)].map((_,i)=>`<line x1="0" y1="-86" x2="0" y2="${i%3?-78:-72}" stroke="#222" stroke-width="${i%3?2:4}" transform="rotate(${i*30})"/>`).join("")+
+      '<line id="fxH" y2="-50" stroke="#111" stroke-width="7" stroke-linecap="round"/><line id="fxM" y2="-72" stroke="#111" stroke-width="5" stroke-linecap="round"/><line id="fxS" y2="-80" stroke="#ff9f1c" stroke-width="2.5" stroke-linecap="round"/><circle r="5" fill="#ff9f1c"/></svg>');
+    const dig=el("div","fxa-digital"),fe=el("div","fxa-fecha");c.append(dig,fe);
+    const tic=()=>{const d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+      c.querySelector("#fxS").setAttribute("transform","rotate("+s*6+")");c.querySelector("#fxM").setAttribute("transform","rotate("+m*6+")");c.querySelector("#fxH").setAttribute("transform","rotate("+h*30+")");
+      dig.textContent=d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});fe.textContent=d.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
+    clearInterval(ven.__t);tic();ven.__t=setInterval(tic,200);
+  }
+  function abrirCalendario(){
+    const c=ventana("Calendario");let f=new Date();f.setDate(1);
+    const cab=el("div","fxa-cal-cab"),ant=el("button",null,"‹"),sig=el("button",null,"›"),tit=el("b"),g=el("div","fxa-cal");cab.append(ant,tit,sig);c.append(cab,g);
+    const pintar=()=>{g.textContent="";tit.textContent=f.toLocaleDateString("es-AR",{month:"long",year:"numeric"});
+      ["L","M","M","J","V","S","D"].forEach(d=>g.append(el("i",null,d)));
+      const ini=(f.getDay()+6)%7,dias=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),h=new Date();
+      for(let i=0;i<ini;i++)g.append(el("span"));
+      for(let d=1;d<=dias;d++){const s=el("span",(d===h.getDate()&&f.getMonth()===h.getMonth()&&f.getFullYear()===h.getFullYear())?"hoy":"",d);g.append(s)}};
+    ant.onclick=()=>{f.setMonth(f.getMonth()-1);pintar()};sig.onclick=()=>{f.setMonth(f.getMonth()+1);pintar()};pintar();
+  }
+  function abrirCalculadora(){
+    const c=ventana("Calculadora"),pant=el("div","fxa-pant"),ant=el("small"),num=el("span","","0"),tec=el("div","fxa-teclas");pant.append(ant,num);c.append(pant,tec);
+    let a=null,op=null,cur="0",nuevo=true;
+    const f=n=>{if(!isFinite(n))return"Error";const s=String(+n.toPrecision(12));return s};
+    const calc=(x,y,o)=>o==="+"?x+y:o==="−"?x-y:o==="×"?x*y:o==="÷"?x/y:y;
+    const ver=()=>{num.textContent=cur};
+    const tecla=(t,cl)=>{const b=el("button",cl||"",t);b.onclick=()=>{snd("pop");
+      if(/\d/.test(t)){cur=(nuevo||cur==="0")?t:cur+t;nuevo=false}
+      else if(t==="."){if(nuevo){cur="0.";nuevo=false}else if(!cur.includes("."))cur+="."}
+      else if(t==="C"){a=null;op=null;cur="0";nuevo=true;ant.textContent=""}
+      else if(t==="±"){cur=f(-parseFloat(cur))}
+      else if(t==="%"){cur=f(parseFloat(cur)/100)}
+      else{const v=parseFloat(cur);if(t==="="){if(op!==null){cur=f(calc(a,v,op));ant.textContent="";a=null;op=null;nuevo=true}}
+        else{if(op!==null&&!nuevo){a=calc(a,v,op)}else a=v;op=t;nuevo=true;cur=f(a);ant.textContent=f(a)+" "+t}}
+      ver()};tec.append(b)};
+    [["C","fn"],["±","fn"],["%","fn"],["÷","op"],["7"],["8"],["9"],["×","op"],["4"],["5"],["6"],["−","op"],["1"],["2"],["3"],["+","op"],["0"],["."],["=","op"]].forEach(([t,cl])=>{tecla(t,cl);if(t==="=")tec.lastChild.style.gridColumn="span 2"});
+  }
+
+  /* ---------- La pantalla ---------- */
+  function armar(){
+    if(panel)return;
+    panel=el("div");panel.id="fxApps";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Aplicaciones de Frankers");
+    panel.append(el("div","fxa-ola"));
+    const hora=el("div","fxa-hora");const reloj=()=>{hora.textContent=new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})};reloj();setInterval(reloj,15000);
+    const x=el("button","fxa-x","✕");x.title="Cerrar";x.onclick=()=>{cerrar()};
+    pistas=el("div","fxa-pistas");
+    APPS.forEach(lista=>{
+      const p=el("div","fxa-pag"),g=el("div","fxa-grid");
+      lista.forEach(a=>{
+        const b=el("button","fxa-app"+(a.cara?" fxa-cara":""));b.type="button";b.dataset.app=a.n;
+        const ic=el("span","fxa-ic");if(a.cara)ic.innerHTML="<i></i><i></i>";else{ic.textContent=a.ic;ic.style.setProperty("--c",a.c)}
+        b.append(ic,el("span",null,a.n));
+        b.onclick=()=>{if(window.__fxaArrastro)return;snd("elegir");a.hacer()};g.append(b)});
+      p.append(g);pistas.append(p)});
+    dots=el("div","fxa-dots");APPS.forEach(()=>dots.append(el("b")));
+    barra=el("form","fxa-barra");barra.innerHTML='<span class="lupa">🔍</span><input type="text" placeholder="Buscá lo que sabe Frankers…" aria-label="Buscar en Buscafrankers" autocomplete="off"><button type="button" class="borrar" title="Borrar">✕</button><button type="submit" class="ir">Buscar</button>';
+    campo=barra.querySelector("input");barra.querySelector(".borrar").onclick=()=>{campo.value="";campo.focus()};
+    barra.onsubmit=e=>{e.preventDefault();const q=campo.value.trim();cerrar();setTimeout(()=>{click("btnBusca");setTimeout(()=>{const t=dlg("buscaTexto");if(t){t.value=q;ok(()=>buscarEnBuscafrankers(q))}},80)},120)};
+    ven=el("div","fxa-ven");ven.hidden=true;
+    panel.append(hora,x,pistas,dots,el("div","fxa-subir","⌃ Deslizá hacia arriba para Buscafrankers"),barra,ven);
+    document.body.append(panel);
+    gestos();medir();addEventListener("resize",medir);addEventListener("orientationchange",()=>setTimeout(medir,120));
+    document.addEventListener("keydown",e=>{if(panel.hidden)return;if(e.key==="Escape"){if(!ven.hidden){ven.hidden=true}else cerrar()}
+      else if(!ven.hidden||document.activeElement===campo)return;else if(e.key==="ArrowRight")ir(pag+1);else if(e.key==="ArrowLeft")ir(pag-1);else if(e.key==="ArrowUp")subir()});
+  }
+  function medir(){if(!panel)return;panel.classList.toggle("fxa-baja",innerHeight<=500&&innerWidth>innerHeight)}
+  function ir(n){pag=Math.max(0,Math.min(APPS.length-1,n));pistas.classList.remove("arrastra");pistas.style.transform="translateX("+(-pag*100/APPS.length)+"%)";[...dots.children].forEach((d,i)=>d.classList.toggle("on",i===pag))}
+  function subir(){cerrar();setTimeout(()=>click("btnBusca"),140)}
+  function gestos(){
+    const ancho=()=>panel.clientWidth||innerWidth;
+    const ini=(x,y,e)=>{if(!ven.hidden||e.target.closest&&e.target.closest(".fxa-barra,.fxa-x"))return;t0={x,y,t:Date.now()};eje=null;dx=dy=0;window.__fxaArrastro=false};
+    const mov=(x,y)=>{if(!t0)return;dx=x-t0.x;dy=y-t0.y;
+      if(!eje&&(Math.abs(dx)>8||Math.abs(dy)>8))eje=Math.abs(dx)>Math.abs(dy)?"x":"y";
+      if(eje==="x"){window.__fxaArrastro=true;pistas.classList.add("arrastra");let d=dx;if((pag===0&&dx>0)||(pag===APPS.length-1&&dx<0))d=dx*0.3;
+        pistas.style.transform="translateX("+(-pag*ancho()+d)+"px)"}};
+    const fin=()=>{if(!t0)return;const v=Math.abs(dx)/(Date.now()-t0.t+1),a=ancho();
+      if(eje==="x"){if(dx<-a*0.18||(v>0.5&&dx<-30))ir(pag+1);else if(dx>a*0.18||(v>0.5&&dx>30))ir(pag-1);else ir(pag);snd("pop")}
+      else if(eje==="y"&&dy<-70)subir();
+      t0=null;eje=null;setTimeout(()=>{window.__fxaArrastro=false},60)};
+    panel.addEventListener("touchstart",e=>{const t=e.touches[0];ini(t.clientX,t.clientY,e)},{passive:true});
+    panel.addEventListener("touchmove",e=>{const t=e.touches[0];mov(t.clientX,t.clientY)},{passive:true});
+    panel.addEventListener("touchend",fin);panel.addEventListener("touchcancel",fin);
+    let apretado=false;
+    panel.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;apretado=true;ini(e.clientX,e.clientY,e)});
+    addEventListener("pointermove",e=>{if(apretado&&e.pointerType!=="touch")mov(e.clientX,e.clientY)});
+    addEventListener("pointerup",e=>{if(apretado&&e.pointerType!=="touch"){apretado=false;fin()}});
+    panel.addEventListener("wheel",e=>{if(!ven.hidden||panel.__rueda)return;
+      if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>25){panel.__rueda=1;ir(pag+(e.deltaX>0?1:-1));setTimeout(()=>panel.__rueda=0,450)}
+      else if(e.deltaY>40&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){panel.__rueda=1;subir();setTimeout(()=>panel.__rueda=0,700)}},{passive:true});
+  }
+  function abrir(){armar();panel.hidden=false;document.body.style.overflow="hidden";ven.hidden=true;campo.value="";ir(0);snd("abrir")}
+  function cerrar(){if(!panel)return;panel.hidden=true;ven.hidden=true;clearInterval(ven.__t);document.body.style.overflow="";snd("cerrar")}
+
+  /* ---------- El botón de arriba (igual al de Cerebro), al lado de Modelos ---------- */
+  const desde=Date.now();
+  function boton(){
+    if(document.getElementById("btnApps"))return true;
+    const cer=document.getElementById("btnCerebro"),ref=document.getElementById("btnModelos")||document.getElementById("btnExperimento");
+    if(!cer||(!ref&&Date.now()-desde<8000))return false;
+    const b=el("button");b.id="btnApps";b.className=cer.className;b.title="Aplicaciones de Frankers";b.innerHTML='📱 <span class="txt">Aplicaciones</span>';b.onclick=abrir;
+    if(ref){b.style.order=getComputedStyle(ref).order;ref.after(b)}else cer.before(b);return true;
+  }
+  const r=setInterval(()=>{if(boton())clearInterval(r)},400);setTimeout(()=>clearInterval(r),30000);
+  window.FrankersApps={abrir,cerrar};
+})();
+</script>
 </body>
 </html>
 
