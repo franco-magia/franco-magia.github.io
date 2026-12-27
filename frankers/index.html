@@ -5068,6 +5068,213 @@ html.fx-baja .sugerencias{display:none}
   };
 })();
 </script>
+  <style>
+#fxTurboInfo{margin:8px 0 0;font-size:.82rem;opacity:.9;line-height:1.4}
+</style>
+<script>
+/* ===== Turbo inteligente: practica lo que más le cuesta, con significados, análisis, cuentas y placa de video ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const azar=a=>a[Math.floor(Math.random()*a.length)];
+  const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const soltar=()=>new Promise(r=>setTimeout(r,0));
+  const charla=(q,r)=>FrankersCerebro.charla(q,r);
+  const NUCLEOS=ok(()=>navigator.hardwareConcurrency)||4;
+  const LOTE=Math.min(1500,Math.max(200,NUCLEOS*100)),MINIMO=Math.round(LOTE/2),POOL=Math.min(2400,LOTE*6),K=12;
+  const est={gpu:"probando…",ciclos:0,dificiles:0,dominados:0,ultima:{}};
+
+  /* ---------- 1) Lo que va dominando (para no repetir lo que ya sabe) ---------- */
+  const clave=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+  let dom=ok(()=>JSON.parse(localStorage.getItem("frankers_dominio")||"{}"))||{};
+  const guardarDom=()=>{const k=Object.keys(dom);if(k.length>4000)k.slice(0,k.length-3000).forEach(x=>delete dom[x]);ok(()=>localStorage.setItem("frankers_dominio",JSON.stringify(dom)))};
+  setInterval(guardarDom,20000);
+  const dominado=d=>d&&d.v>=3&&d.p.length>=3&&d.p.slice(-3).every(x=>x<0.35);
+
+  /* ---------- 2) Generadores de ejemplos ---------- */
+  const recortar=(t,n)=>{const p=String(t).trim().split(/\s+/);return p.length<=n?p.join(" "):p.slice(0,n).join(" ").replace(/[,;:]$/,"")+"…"};
+  const PLANTILLAS=[
+    (w,m)=>[`qué significa ${w}`,`"${w}" significa: ${m}`],
+    (w,m)=>[`qué quiere decir ${w}`,`${w} quiere decir: ${m}`],
+    (w,m)=>[`decime qué es ${w}`,`${w}: ${m}`],
+    (w,m)=>[`explicame ${w}`,`"${w}" significa ${m}`]
+  ];
+  function significado(){
+    const s=ok(()=>gramatica.significados);if(!s)return null;
+    if(!significado.k||Date.now()-significado.t>5000){significado.k=Object.keys(s);significado.t=Date.now()}
+    const w=azar(significado.k),m=s[w];if(!m||typeof m!=="string")return null;
+    const [q,r]=azar(PLANTILLAS)(w,recortar(m,25));return{t:charla(q,r),c:"significado"};
+  }
+  const ARTS=new Set(["el","la","los","las","un","una","unos","unas"]);
+  function nombres(){
+    if(nombres.l&&nombres.l.length)return nombres.l;const l=[];
+    ok(()=>{const J=gramatica.juntas||{};for(const w of new Set([...Object.keys(J.sv||{}),...Object.keys(J.sa||{})])){const e=gramatica.base.get(w);if(e&&e[0]&&e[0][0]==="s"&&w.length>2)l.push(w)}});
+    return nombres.l=l;
+  }
+  function analizar(frase){
+    const toks=frase.toLowerCase().replace(/[.,;:!?¿¡"«»]/g,"").split(/\s+/).filter(Boolean);
+    const info=toks.map(t=>ok(()=>gramatica.info(t)));
+    const iv=info.findIndex(i=>i&&i.tipo&&i.tipo[0]==="v");if(iv<0)return null;
+    const suj=toks.slice(0,iv),verbo=toks[iv],pred=toks.slice(iv),compl=toks.slice(iv+1);
+    const nucleo=[...suj].reverse().find((t,i)=>{const x=info[suj.length-1-i];return x&&x.tipo&&x.tipo[0]==="s"});
+    const nom=t=>{const i=ok(()=>gramatica.info(t));if(ARTS.has(t))return"artículo";const n=i&&i.tipo&&(gramatica.tipos[i.tipo]||({s:"sustantivo",v:"verbo",a:"adjetivo"})[i.tipo[0]]);return n||"palabra"};
+    return{toks,suj:suj.join(" "),verbo,pred:pred.join(" "),compl:compl.join(" "),nucleo,partes:toks.map(t=>`${t} es ${nom(t)}`).join(", ")};
+  }
+  function frase(){
+    const n=nombres();if(!n.length)return null;
+    for(let i=0;i<8;i++){
+      const w=azar(n),f=ok(()=>gramatica.frasePropia(w));if(!f)continue;
+      const a=analizar(f);if(!a||!a.suj)continue;
+      const f0=f.replace(/\.$/,"").toLowerCase(),m=ok(()=>gramatica.significados[w]);
+      const tipo=rnd(0,5);
+      if(tipo===0)return{t:charla(`analizá la oración: ${f0}`,`Sujeto: ${a.suj}. Verbo: ${a.verbo}. Predicado: ${a.pred}.`),c:"análisis"};
+      if(tipo===1)return{t:charla(`cuál es el sujeto de: ${f0}`,`El sujeto es "${a.suj}"${a.nucleo?` y su núcleo es "${a.nucleo}"`:""}.`),c:"análisis"};
+      if(tipo===2)return{t:charla(`cuál es el verbo de: ${f0}`,`El verbo es "${a.verbo}".`),c:"análisis"};
+      if(tipo===3)return{t:charla(`cuál es el predicado de: ${f0}`,`El predicado es "${a.pred}".`),c:"análisis"};
+      if(tipo===4)return{t:charla(`qué es cada palabra de: ${f0}`,recortar(a.partes,28)),c:"análisis"};
+      if(m)return{t:charla(`usá "${w}" en una frase y explicala`,`${f} "${w}" significa: ${recortar(m,14)}. Sujeto: ${a.suj}. Verbo: ${a.verbo}.`),c:"frase"};
+      return{t:charla(`decime una frase con ${w}`,f),c:"frase"};
+    }
+    return null;
+  }
+  const SIMB={"+":["+","más"],"-":["-","menos"],"×":["×","por"],"÷":["÷","dividido"]};
+  function cuenta(){
+    const u=Math.random(),op=azar(["+","-","×","÷"]);let a,b,r;
+    const grande=u>0.72,mediana=u>0.32&&!grande;
+    if(op==="+"){a=grande?rnd(1e4,9999999):mediana?rnd(10,999):rnd(0,20);b=grande?rnd(1e4,9999999):mediana?rnd(10,999):rnd(0,20);r=a+b}
+    else if(op==="-"){a=grande?rnd(1e4,9999999):mediana?rnd(10,999):rnd(0,20);b=rnd(0,a);r=a-b}
+    else if(op==="×"){a=grande?rnd(100,9999):mediana?rnd(10,99):rnd(0,12);b=grande?rnd(11,999):mediana?rnd(2,99):rnd(0,12);r=a*b}
+    else{b=grande?rnd(2,999):mediana?rnd(2,99):rnd(1,12);const q=grande?rnd(10,9999):mediana?rnd(2,99):rnd(0,12);a=b*q;r=q}
+    const s=SIMB[op],sa=azar(s);
+    const q=azar([`cuánto es ${a} ${sa} ${b}`,`calculá ${a} ${s[0]} ${b}`,`${a} ${s[0]} ${b}`]);
+    return{t:charla(q,azar([`${a} ${s[0]} ${b} = ${r}`,`El resultado es ${r}`,`${r}`])),c:"cuenta"};
+  }
+  function general(){const l=ok(()=>textosGrandes);return l&&l.length?{t:azar(l),c:"charla"}:null}
+  const MEZCLA=[[significado,.45],[frase,.2],[cuenta,.2],[general,.15]];
+  function candidato(){let u=Math.random();for(const [f,p] of MEZCLA){if(u<p)return f();u-=p}return significado()}
+
+  /* ---------- 3) Medir cuánto le cuesta cada ejemplo: placa de video (WebGPU) o procesador ---------- */
+  const WGSL={
+    emb:`struct P{a:u32,b:u32,c:u32,d:u32}
+@group(0)@binding(0)var<storage,read>ctx:array<u32>;@group(0)@binding(1)var<storage,read>E:array<f32>;@group(0)@binding(2)var<storage,read_write>x:array<f32>;@group(0)@binding(3)var<uniform>p:P;
+@compute @workgroup_size(64)fn main(@builtin(global_invocation_id)g:vec3<u32>){let i=g.x;if(i>=p.a){return;}let b=i/p.b;let r=i%p.b;let k=r/p.c;let d=r%p.c;let id=ctx[b*p.d+k];x[i]=E[id*p.c+d];}`,
+    capa:`struct P{B:u32,entra:u32,sale:u32,tan:u32}
+@group(0)@binding(0)var<storage,read>a:array<f32>;@group(0)@binding(1)var<storage,read>W:array<f32>;@group(0)@binding(2)var<storage,read>bias:array<f32>;@group(0)@binding(3)var<storage,read_write>o:array<f32>;@group(0)@binding(4)var<uniform>p:P;
+@compute @workgroup_size(16,16)fn main(@builtin(global_invocation_id)g:vec3<u32>){let j=g.x;let b=g.y;if(j>=p.sale||b>=p.B){return;}var s=bias[j];for(var i=0u;i<p.entra;i++){s+=a[b*p.entra+i]*W[i*p.sale+j];}if(p.tan==1u){s=tanh(s);}o[b*p.sale+j]=s;}`,
+    perd:`struct P{B:u32,V:u32,u0:u32,u1:u32}
+@group(0)@binding(0)var<storage,read>lg:array<f32>;@group(0)@binding(1)var<storage,read>obj:array<u32>;@group(0)@binding(2)var<storage,read_write>o:array<f32>;@group(0)@binding(3)var<uniform>p:P;
+@compute @workgroup_size(64)fn main(@builtin(global_invocation_id)g:vec3<u32>){let b=g.x;if(b>=p.B){return;}let base=b*p.V;var m=-3.4e38;for(var j=0u;j<p.V;j++){m=max(m,lg[base+j]);}var s=0.0;for(var j=0u;j<p.V;j++){s+=exp(lg[base+j]-m);}o[b]=min((log(s)+m)-lg[base+obj[b]],20.72);}`
+  };
+  let dispP=null;
+  async function dispositivo(){
+    if(dispP)return dispP;
+    return dispP=(async()=>{const ad=navigator.gpu&&await navigator.gpu.requestAdapter();if(!ad)throw new Error("sin WebGPU");
+      const dev=await ad.requestDevice();const mk=c=>dev.createComputePipeline({layout:"auto",compute:{module:dev.createShaderModule({code:c}),entryPoint:"main"}});
+      return{dev,emb:mk(WGSL.emb),capa:mk(WGSL.capa),perd:mk(WGSL.perd)}})();
+  }
+  async function perdidasGPU(c,ctx,obj,n){
+    const G=await dispositivo(),dev=G.dev,N=c.contexto,D=c.dimension,V=c.palabras.length,S=GPUBufferUsage.STORAGE,CD=GPUBufferUsage.COPY_DST;
+    const tope=dev.limits.maxStorageBufferBindingSize;
+    for(const l of c.capas)if(l.W.byteLength>tope)throw new Error("capa muy grande");
+    if(c.E.byteLength>tope)throw new Error("vocabulario muy grande");
+    const B=Math.max(16,Math.min(256,Math.floor(tope/4/V)));
+    const subir=(arr,u)=>{const b=dev.createBuffer({size:Math.max(16,arr.byteLength),usage:u|CD,mappedAtCreation:true});new arr.constructor(b.getMappedRange()).set(arr);b.unmap();return b};
+    const vacio=(bytes,u)=>dev.createBuffer({size:Math.max(16,bytes),usage:u});
+    const uni=v=>subir(new Uint32Array(v),GPUBufferUsage.UNIFORM);
+    const grupo=(p,bufs)=>dev.createBindGroup({layout:p.getBindGroupLayout(0),entries:bufs.map((b,i)=>({binding:i,resource:{buffer:b}}))});
+    const dueno=[];const T=b=>{dueno.push(b);return b};
+    const bE=T(subir(c.E,S)),bCtx=T(vacio(B*N*4,S|CD)),bObj=T(vacio(B*4,S|CD)),bX=T(vacio(B*N*D*4,S)),bLoss=T(vacio(B*4,S|GPUBufferUsage.COPY_SRC)),bLeer=T(dev.createBuffer({size:Math.max(16,B*4),usage:CD|GPUBufferUsage.MAP_READ}));
+    const pasos=[];let entrada=bX;
+    pasos.push({p:G.emb,g:grupo(G.emb,[bCtx,bE,bX,T(uni([B*N*D,N*D,D,N]))]),x:Math.ceil(B*N*D/64),y:1});
+    c.capas.forEach((l,i)=>{const ult=i===c.capas.length-1;const sal=T(vacio(B*l.sale*4,S));
+      pasos.push({p:G.capa,g:grupo(G.capa,[entrada,T(subir(l.W,S)),T(subir(l.b,S)),sal,T(uni([B,l.entra,l.sale,ult?0:1]))]),x:Math.ceil(l.sale/16),y:Math.ceil(B/16)});entrada=sal});
+    pasos.push({p:G.perd,g:grupo(G.perd,[entrada,bObj,bLoss,T(uni([B,V,0,0]))]),x:Math.ceil(B/64),y:1});
+    const sal=new Float32Array(n);
+    for(let ini=0;ini<n;ini+=B){
+      const m=Math.min(B,n-ini),cc=new Uint32Array(B*N),oo=new Uint32Array(B);
+      for(let e=0;e<m*N;e++)cc[e]=ctx[ini*N+e];for(let e=0;e<m;e++)oo[e]=obj[ini+e];
+      dev.queue.writeBuffer(bCtx,0,cc);dev.queue.writeBuffer(bObj,0,oo);
+      const enc=dev.createCommandEncoder(),pa=enc.beginComputePass();
+      for(const s of pasos){pa.setPipeline(s.p);pa.setBindGroup(0,s.g);pa.dispatchWorkgroups(s.x,s.y)}
+      pa.end();enc.copyBufferToBuffer(bLoss,0,bLeer,0,B*4);dev.queue.submit([enc.finish()]);
+      await bLeer.mapAsync(GPUMapMode.READ);const r=new Float32Array(bLeer.getMappedRange().slice(0));bLeer.unmap();
+      for(let e=0;e<m;e++)sal[ini+e]=r[e];
+    }
+    dueno.forEach(b=>b.destroy());return sal;
+  }
+  async function perdidasCPU(c,ctx,obj,n,ms){
+    const N=c.contexto,sal=new Float32Array(n).fill(NaN),t0=Date.now();
+    for(let e=0;e<n;e++){
+      if(e%40===0){if(Date.now()-t0>ms)break;await soltar()}
+      const p=c.adelante(ctx.subarray(e*N,e*N+N)).pop();sal[e]=-Math.log(Math.max(p[obj[e]],1e-9));
+    }
+    return sal;
+  }
+  async function conPlaca(){try{await dispositivo();return true}catch(e){est.gpuError=String(e&&e.message||e);return false}}
+  async function medir(c,textos,conGPU){
+    const N=c.contexto,ctxs=[],objs=[],rangos=[],K=conGPU===false?4:12;let total=0;
+    for(const t of textos){
+      const ej=ok(()=>c.armarEjemplos([t],{variantes:false}));
+      if(!ej||!ej.n){rangos.push([total,0]);continue}
+      const k=Math.min(K,ej.n),d=ej.n-k;
+      ctxs.push(ej.ctx.subarray(d*N,ej.n*N));objs.push(ej.obj.subarray(d,ej.n));rangos.push([total,k]);total+=k;
+    }
+    const ctx=new Int32Array(total*N),obj=new Int32Array(total);let o=0,q=0;
+    for(const a of ctxs){ctx.set(a,o);o+=a.length}for(const a of objs){obj.set(a,q);q+=a.length}
+    let perd,via="CPU";
+    if(total){
+      if(conGPU!==false){try{perd=await perdidasGPU(c,ctx,obj,total);via="GPU"}catch(e){est.gpuError=String(e&&e.message||e)}}
+      if(!perd)perd=await perdidasCPU(c,ctx,obj,total,700);
+    }
+    est.gpu=via==="GPU"?"placa de video ✓":"procesador (la placa no está disponible)";est.modo=via;
+    return rangos.map(([i,k])=>{if(!k)return null;let s=0,m=0;for(let e=0;e<k;e++){const x=perd[i+e];if(x===x){s+=x;m++}}return m?s/m:null});
+  }
+
+  /* ---------- 4) Elegir lo más difícil, sin repetir lo que ya domina, y mandarlo al Turbo ---------- */
+  let ocupado=false;
+  async function rellenar(){
+    if(ocupado)return;ocupado=true;
+    try{
+      const T=turbo,C=cerebro;if(!T||!T.activo||!C||!window.FrankersCerebro)return;
+      const gpu=await conPlaca(),tam=gpu?POOL:Math.min(POOL,300),pool=[],vistos=new Set();
+      for(let i=0;i<tam*3&&pool.length<tam;i++){
+        if(i%200===0)await soltar();
+        const x=ok(candidato);if(!x||!x.t||vistos.has(x.t))continue;vistos.add(x.t);
+        const d=dom[clave(x.t)];if(dominado(d)&&Math.random()<0.93)continue;
+        pool.push({...x,d});
+      }
+      if(!pool.length)return;
+      const perd=await medir(C,pool.map(x=>x.t),gpu);
+      const medidos=[],sinMedir=[];
+      pool.forEach((x,i)=>{if(perd[i]==null)sinMedir.push({x,l:1});else medidos.push({x,l:perd[i],w:(perd[i]*perd[i])*(0.6+0.8*Math.random())/(1+0.5*((x.d&&x.d.v)||0))})});
+      medidos.sort((a,b)=>b.w-a.w);
+      const puntaje=medidos.concat(sinMedir);
+      const propios=Math.min(medidos.length,Math.ceil(LOTE*0.7));
+      const elegidos=medidos.slice(0,propios).concat(sinMedir.sort(()=>Math.random()-0.5).slice(0,LOTE-propios)),salida=[],por={};
+      for(const e of elegidos){
+        const k=clave(e.x.t),d=dom[k]||(dom[k]={v:0,p:[]});d.v++;d.p.push(Math.round(e.l*100)/100);if(d.p.length>5)d.p.shift();
+        salida.push(e.x.t);if(e.l>2)salida.push(e.x.t);
+        por[e.x.c]=(por[e.x.c]||0)+1;
+      }
+      T.extra.push(...salida);
+      est.ciclos++;est.dificiles=medidos.filter(e=>e.l>1.5).length;est.dominados=Object.values(dom).filter(dominado).length;est.ultima=por;est.pool=pool.length;est.medidos=medidos.length;
+      const prom=a=>a.length?a.reduce((q,e)=>q+e.l,0)/a.length:0;est.mediaPool=+prom(medidos).toFixed(2);est.mediaElegidos=+prom(medidos.slice(0,propios)).toFixed(2);
+    }catch(e){console.warn("Turbo inteligente:",e)}
+    finally{ocupado=false}
+  }
+  setInterval(()=>{
+    const T=ok(()=>turbo);if(T&&T.activo&&Array.isArray(T.extra)&&T.extra.length<MINIMO&&!ocupado)rellenar();
+  },700);
+
+  /* ---------- 5) Un renglón en la ventana del Turbo ---------- */
+  setInterval(()=>{
+    const d=document.getElementById("dlgTurbo");if(!d)return;
+    let p=document.getElementById("fxTurboInfo");if(!p){p=document.createElement("p");p.id="fxTurboInfo";d.append(p)}
+    const c=Object.entries(est.ultima||{}).map(([k,v])=>`${k} ${v}`).join(" · ");
+    p.textContent=`🧠 Turbo inteligente · medición con ${est.gpu} · ${est.ciclos} tandas · difíciles ${est.dificiles} · dominados ${est.dominados}${c?" · última tanda: "+c:""}`;
+  },1500);
+  window.FrankersTurboIA={rellenar,estado:()=>est,generar:{significado,frase,cuenta,general,analizar},medir,perdidasCPU,perdidasGPU,WGSL,mezcla:MEZCLA,dominio:()=>dom};
+})();
+</script>
 </body>
 </html>
 
