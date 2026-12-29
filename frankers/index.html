@@ -5275,6 +5275,67 @@ html.fx-baja .sugerencias{display:none}
   window.FrankersTurboIA={rellenar,estado:()=>est,generar:{significado,frase,cuenta,general,analizar},medir,perdidasCPU,perdidasGPU,WGSL,mezcla:MEZCLA,dominio:()=>dom};
 })();
 </script>
+  <!-- Capas suaves para atardecer y noche -->
+<div id="filtro-atardecer" aria-hidden="true"></div>
+<div id="fondo-estrellas" aria-hidden="true"></div>
+
+<style>
+  #filtro-atardecer,
+  #fondo-estrellas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none; /* Para poder hacer clic en botones y escribir normal */
+    opacity: 0;
+    transition: opacity 4s ease; /* Cambio lento y suave (4 segundos) */
+    z-index: 1; /* Ajustá este número si tapa algo o si querés que quede detrás */
+  }
+
+  /* Degradado naranjita suave para el atardecer */
+  #filtro-atardecer {
+    background: radial-gradient(circle at top, rgba(255, 140, 66, 0.28), rgba(180, 65, 20, 0.22));
+    mix-blend-mode: screen;
+  }
+
+  /* Estrellitas para la noche (cambiá url(...) por tu imagen de estrellas si tenés una) */
+  #fondo-estrellas {
+    background-color: rgba(12, 16, 48, 0.55);
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+      radial-gradient(2px 2px at 90px 70px, #ffe8a3, transparent),
+      radial-gradient(1.5px 1.5px at 160px 120px, #ffffff, transparent),
+      radial-gradient(2px 2px at 240px 50px, #cfe2ff, transparent);
+    background-size: 260px 160px;
+  }
+
+  /* Clases que activa el código según la hora */
+  body.momento-atardecer #filtro-atardecer {
+    opacity: 1;
+  }
+
+  body.momento-noche #fondo-estrellas {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  function actualizarAmbientePorHora() {
+    const hora = new Date().getHours();
+    const body = document.body;
+
+    body.classList.remove("momento-atardecer", "momento-noche");
+
+    // Mañana y mediodía: 06:00 a 16:59 -> queda limpio con tu diseño original
+    if (hora >= 17 && hora < 20) {
+      body.classList.add("momento-atardecer");
+    } else if (hora >= 20 || hora < 6) {
+      body.classList.add("momento-noche");
+    }
+  }
+
+  actualizarAmbientePorHora();
+  // Revisa cada 1 minuto por si cambia la franja horaria mientras la página está abierta
+  setInterval(actualizarAmbientePorHora, 60000);
+</script>
 </body>
 </html>
 
