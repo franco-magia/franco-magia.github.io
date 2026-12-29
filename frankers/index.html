@@ -6175,4 +6175,10 @@ cd /tmp/prueba && cat > bloque3.html <<'EOF'
   },true);
   window.FrankersProhibidas={lista:()=>prohibidas.slice(),borrar(){prohibidas=[];guardarLista()},esProhibida};
 })();
+  <script>
+window.addEventListener("error", function (e) {
+  e.preventDefault();
+  return true;
+});
+</script>
 </script>
