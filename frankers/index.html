@@ -5275,6 +5275,335 @@ html.fx-baja .sugerencias{display:none}
   window.FrankersTurboIA={rellenar,estado:()=>est,generar:{significado,frase,cuenta,general,analizar},medir,perdidasCPU,perdidasGPU,WGSL,mezcla:MEZCLA,dominio:()=>dom};
 })();
 </script>
+  <style>
+/* ===== Frankers Code: el cuadro decorado donde aparece el proyecto ===== */
+#fxCode{position:fixed;right:16px;bottom:16px;z-index:99990;width:min(580px,calc(100vw - 32px));animation:fxcEntra .85s cubic-bezier(.2,1.35,.3,1) both;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+#fxCode.fxc-sale{animation:fxcSale .35s ease both}
+@keyframes fxcEntra{0%{opacity:0;transform:translateY(60px) scale(.6) rotate(-5deg);filter:blur(10px)}55%{opacity:1;transform:translateY(-8px) scale(1.04) rotate(1deg);filter:blur(0)}100%{opacity:1;transform:none}}
+@keyframes fxcSale{to{opacity:0;transform:translateY(40px) scale(.8)}}
+.fxc-marco{position:relative;border-radius:26px;padding:3px;background:linear-gradient(135deg,#4fd8ff,#8a5cff,#ff6ad5,#ffb020,#4fd8ff);background-size:300% 300%;animation:fxcBorde 5s linear infinite}
+@keyframes fxcBorde{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.fxc-dentro{border-radius:23px;background:radial-gradient(120% 80% at 0% 0%,#2a1f66 0%,#160f3d 60%);color:#fff;overflow:hidden;font-family:"Nunito",system-ui,sans-serif}
+.fxc-cab{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.fxc-logo{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4fd8ff,#8a5cff 60%,#c86bff);display:flex;gap:3px;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(138,92,255,.8)}
+.fxc-logo i{width:5px;height:9px;border-radius:50%;background:#fff;display:block;animation:fxcParp 4s infinite}
+@keyframes fxcParp{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.fxc-cab b{font-family:"Fredoka",sans-serif;font-size:1.1rem;background:linear-gradient(90deg,#4fd8ff,#c86bff,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fxc-cab small{opacity:.7;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxc-x{border:0;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}
+.fxc-tabs{display:flex;gap:6px;padding:4px 14px}
+.fxc-tabs button{border:0;border-radius:999px;padding:6px 13px;font:inherit;font-weight:700;font-size:.82rem;color:#fff;background:rgba(255,255,255,.1);cursor:pointer;transition:transform .15s}
+.fxc-tabs button:hover{transform:scale(1.06)}
+.fxc-tabs button.on{background:linear-gradient(135deg,#4fd8ff,#8a5cff 60%,#c86bff)}
+.fxc-cuerpo{position:relative;height:min(340px,52vh);margin:6px 14px}
+.fxc-pan{position:absolute;inset:0;display:none;overflow:auto}
+.fxc-pan.on{display:block;animation:fxcPan .3s ease}
+@keyframes fxcPan{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fxc-pantalla{height:100%;border-radius:16px;overflow:hidden;background:#14102f;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 0 24px rgba(138,92,255,.35)}
+.fxc-pantalla iframe{width:100%;height:100%;border:0;background:#14102f;opacity:0;animation:fxcPop .6s .1s ease both}
+@keyframes fxcPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.fxc-bloque{display:flex;gap:8px;align-items:baseline;margin:0 0 6px;padding:7px 10px;border-radius:12px;background:var(--c);color:var(--t,#1a1230);font-weight:700;font-size:.85rem;box-shadow:0 3px 0 rgba(0,0,0,.28);transform-origin:left center;animation:fxcBloque .45s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d)}
+.fxc-bloque em{font-style:normal;opacity:.75;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;min-width:76px}
+@keyframes fxcBloque{from{opacity:0;transform:translateX(-30px) scale(.8)}to{opacity:1;transform:none}}
+.fxc-pan pre{margin:0;padding:12px;border-radius:14px;background:#0d0830;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:#d7ceff}
+.fxc-pie{display:flex;gap:8px;align-items:center;padding:8px 14px 12px}
+.fxc-avisos{flex:1;font-size:.76rem;color:#ffd98a;line-height:1.3}
+.fxc-pie button{border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;font-size:.8rem;color:#fff;cursor:pointer;background:rgba(255,255,255,.14);transition:transform .15s}
+.fxc-pie button:hover{transform:scale(1.06)}
+.fxc-pie button.fxc-principal{background:linear-gradient(135deg,#ffb020,#ff6ad5);color:#1a0f00}
+.fxc-hint{margin:6px 0 0;text-align:center;font-size:.72rem;opacity:.65}
+.fxc-chispa{position:absolute;font-size:16px;pointer-events:none;animation:fxcChispa 2.6s ease-in-out infinite;opacity:0}
+@keyframes fxcChispa{0%{opacity:0;transform:translateY(8px) scale(.5)}40%{opacity:1}100%{opacity:0;transform:translateY(-26px) scale(1.2) rotate(40deg)}}
+@media (max-width:640px){#fxCode{right:8px;left:8px;bottom:8px;width:auto}}
+</style>
+<script>
+/* ===== Frankers Code: lenguaje de bloques de colores + traductor a código ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const norm=s=>String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const azar=a=>a[Math.floor(Math.random()*a.length)];
+
+  /* ---------- 1) Qué es cada color (lo que me pasaste) ---------- */
+  const COLORES={
+    "Naranja":{hex:"#ff9f1c",sq:"🟧",desc:"Revisa si se cumple una condición o regla. Funciona mirando si pasa algo antes de activar lo que sigue.",ej:'[Naranja] si puntos > 5 entonces [fin Naranja]'},
+    "Violeta":{hex:"#8a5cff",sq:"🟪",desc:"Hace una acción o da una respuesta. Funciona ejecutando órdenes como guardar o decir algo.",ej:'[Violeta] decir "¡Hola!" [fin Violeta]'},
+    "Violeta claro":{hex:"#c9b3ff",sq:"🟣",desc:"Guarda una lista de cosas juntas, por ejemplo varios colores o varios números.",ej:'[Violeta claro] colores = "roj","azu","ver" [fin Violeta claro]'},
+    "Azul":{hex:"#3d9bff",sq:"🟦",desc:"Guarda o muestra datos e información. Funciona como una cajita con un valor, un número o un texto.",ej:'[Azul] puntos = 0 [fin Azul]'},
+    "Verde":{hex:"#3ddc84",sq:"🟩",desc:"Dibuja formas y elige su color en pantalla. Funciona indicando qué figura va y qué color tiene según sus tres primeras letras entre comillas.",ej:'[Verde] círculo "roj" [fin Verde]'},
+    "Negro":{hex:"#2b2b33",tx:"#ffffff",sq:"⬛",desc:"Indica en qué lugar de la pantalla va algo usando X (ancho) e Y (alto) en píxeles (cuadraditos chiquitos que forman una pantalla). Funciona ubicando la forma en ese punto exacto.",ej:'[Negro] en X 100 Y 50 pixeles [fin Negro]'},
+    "Amarillo":{hex:"#ffd43b",sq:"🟨",desc:"Repite algo varias veces. Funciona volviendo a hacer un paso la cantidad de veces indicada.",ej:'[Amarillo] repetir 5 veces [fin Amarillo]'},
+    "Rojo":{hex:"#ff5a5f",sq:"🟥",desc:"Detiene un paso o cierra un bloque. Funciona marcando dónde termina esa parte del código.",ej:'[Rojo] fin [fin Rojo]'},
+    "Celeste":{hex:"#6fe0ff",sq:"🩵",desc:"Recibe lo que escribe o toca quien usa el programa. Funciona tomando lo que entra desde afuera para que el código lo use.",ej:'[Celeste] teclado [fin Celeste]'}
+  };
+  const NOMBRES={"naranja":"Naranja","violeta claro":"Violeta claro","violeta clara":"Violeta claro","violeta":"Violeta","azul":"Azul","verde":"Verde","negro":"Negro","amarillo":"Amarillo","rojo":"Rojo","celeste":"Celeste"};
+  const TAG=/\[\s*(fin\s+)?(violeta claro|violeta clara|naranja|celeste|violeta|azul|verde|negro|amarillo|rojo)\s*\]/gi;
+  const TODO="El código se lee de arriba abajo, paso a paso. Primero revisa si hay una regla o entrada, después guarda datos o da una respuesta, luego dibuja formas en su posición, repite si hace falta y cierra el bloque.";
+
+  /* ---------- 2) Leer los bloques (y arreglar lo que falte) ---------- */
+  function leer(src){
+    src=String(src);const tags=[...src.matchAll(TAG)],bloques=[],avisos=[];
+    for(let i=0;i<tags.length;i++){
+      const t=tags[i];if(t[1])continue;
+      const nombre=NOMBRES[norm(t[2])],ini=t.index+t[0].length,sig=tags[i+1],fin=sig?sig.index:src.length;
+      if(!(sig&&sig[1]&&NOMBRES[norm(sig[2])]===nombre))avisos.push(`Te faltó cerrar [fin ${nombre}]. Lo cerré yo.`);
+      bloques.push({n:nombre,t:src.slice(ini,fin).replace(/\s+/g," ").trim()});
+    }
+    return{bloques,avisos};
+  }
+
+  /* ---------- 3) Traducir los bloques a JavaScript ---------- */
+  const RESERVADAS=new Set("forma en fondo decir mostrar aleatorio hora sonar caja toca tocado detener cuadro error formas ultima fijas tecla toqueX toqueY mouseX mouseY color hud msg bg W H cv g dibujar entradaTexto programa COL sn i j k clicPend msgT parado".split(" "));
+  const FORMAS={circulo:"circulo",cuadrado:"cuadrado",rectangulo:"rectangulo",triangulo:"triangulo",estrella:"estrella",texto:"texto"};
+  function compilar(bloques){
+    const out=[],avisos=[],pila=[],vars=new Set(),ren={};
+    const nom=n=>{n=String(n);if(RESERVADAS.has(n)&&!ren[n])ren[n]=n+"_";return ren[n]||n};
+    const decl=n=>{n=nom(n);vars.add(n);return n};
+    const expr=s=>String(s).split(/("(?:[^"\\]|\\.)*")/).map((p,i)=>i%2?p:
+      p.replace(/\bmayor o igual que\b/g,">=").replace(/\bmenor o igual que\b/g,"<=")
+       .replace(/\b(?:es )?mayor que\b/g,">").replace(/\b(?:es )?menor que\b/g,"<")
+       .replace(/\b(?:es )?distinto de\b/g,"!=").replace(/\b(?:es )?igual a\b/g,"==")
+       .replace(/([\w)\]"'])\s+y\s+(?![<>=!+\-*/%)])/g,"$1 && ").replace(/([\w)\]"'])\s+o\s+(?![<>=!+\-*/%)])/g,"$1 || ")
+       .replace(/(^|&&|\|\||\()\s*no\s+(?=[\w(])/g,"$1!")
+       .replace(/[A-Za-z_]\w*/g,m=>ren[m]||m)).join("");
+    const cond=s=>expr(s).replace(/(^|[^=!<>])=(?!=)/g,"$1==");
+    const comas=s=>s.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+    const prof=()=>pila.filter(b=>b.t==="for").length;
+    for(const b of bloques){
+      const t=b.t;let m;
+      switch(b.n){
+        case"Azul":
+          if(m=/^([A-Za-z_]\w*)\s*(?:=|vale)\s*(.+)$/i.exec(t))out.push(`${decl(m[1])}=${expr(m[2])};`);
+          else if(/^[A-Za-z_]\w*$/.test(t))out.push(`${decl(t)}=0;`);
+          else avisos.push(`No entendí el dato «${t}». Se escribe así: nombre = valor`);break;
+        case"Violeta claro":
+          if(m=/^([A-Za-z_]\w*)\s*(?:=|son|:)\s*(.+)$/i.exec(t))out.push(`${decl(m[1])}=[${comas(m[2]).map(x=>expr(x.trim())).join(",")}];`);
+          else avisos.push(`No entendí la lista «${t}». Se escribe así: nombre = a, b, c`);break;
+        case"Violeta":
+          if(m=/^(?:decir|di)\s+(.+)$/i.exec(t))out.push(`decir(${expr(m[1])});`);
+          else if(m=/^mostrar\s+([A-Za-z_]\w*)$/i.exec(t))out.push(`mostrar("${m[1]}",${nom(m[1])});`);
+          else if(m=/^sumar\s+([A-Za-z_]\w*)\s+(.+)$/i.exec(t))out.push(`${decl(m[1])}+=${expr(m[2])};`);
+          else if(m=/^restar\s+([A-Za-z_]\w*)\s+(.+)$/i.exec(t))out.push(`${decl(m[1])}-=${expr(m[2])};`);
+          else if(/^sonar$/i.test(t))out.push("sonar();");
+          else if(/^borrar$/i.test(t))out.push("formas.length=0;");
+          else if(m=/^fondo\s+(.+)$/i.exec(t))out.push(`fondo(${expr(m[1])});`);
+          else if(m=/^([A-Za-z_]\w*)\s*([+\-*/]?=)\s*(.+)$/.exec(t))out.push(`${decl(m[1])}${m[2]}${expr(m[3])};`);
+          else avisos.push(`No entendí la acción «${t}». Probá: decir "hola", sumar puntos 1, mostrar puntos`);break;
+        case"Verde":{
+          m=/^(\S+)\s*(.*)$/.exec(t);const f=m&&FORMAS[norm(m[1])];
+          if(!f){avisos.push(`No conozco la forma «${m?m[1]:t}». Usé círculo.`);}
+          let r=m?m[2]:"",nombre=null,c;
+          if(c=/\s+como\s+([A-Za-z_]\w*)\s*$/i.exec(" "+r)){nombre=c[1];r=(" "+r).slice(0,c.index).trim()}
+          let tam="60",ts=/(?:^|\s)(\d+(?:\.\d+)?)(?=\s|$)/.exec(r);
+          if(ts&&!/"[^"]*$/.test(r.slice(0,ts.index+1))){tam=ts[1];r=(r.slice(0,ts.index)+" "+r.slice(ts.index+ts[0].length)).trim()}
+          const q=[...r.matchAll(/"((?:[^"\\]|\\.)*)"/g)];let col='"vio"',txt='""';
+          if((f||"circulo")==="texto"){
+            if(q.length>=2){col=`"${q[q.length-1][1]}"`;txt=expr(r.slice(0,q[q.length-1].index).trim())}
+            else if(q.length===1&&r.slice(0,q[0].index).trim()){col=`"${q[0][1]}"`;txt=expr(r.slice(0,q[0].index).trim())}
+            else{txt=expr(r.trim()||'""');col='"bla"'}
+          }else{col=q.length?`"${q[q.length-1][1]}"`:(r.trim()?expr(r.trim()):'"vio"')}
+          const llamada=`forma("${f||"circulo"}",${col},${tam},${txt})`;
+          out.push(nombre?`${decl(nombre)}=${llamada};`:`${llamada};`);break}
+        case"Negro":
+          if(m=/^(?:([A-Za-z_]\w*)\s+)?en\s+x\s+(.+?)\s+y\s+(.+?)(?:\s+p[ií]xeles?)?$/i.exec(t))out.push(m[1]?`en(${nom(m[1])},${expr(m[2])},${expr(m[3])});`:`en(${expr(m[2])},${expr(m[3])});`);
+          else avisos.push(`No entendí el lugar «${t}». Se escribe así: en X 100 Y 50 pixeles`);break;
+        case"Amarillo":
+          if(/^(?:para\s+)?siempre$/i.test(t)){out.push("fijas=formas.length;__loop=function(){");pila.push({t:"loop"})}
+          else if(m=/^repetir\s+(.+?)(?:\s+veces?)?$/i.exec(t)){const v=["i","j","k"][prof()]||"n"+prof();out.push(`for(let ${v}=0;${v}<${expr(m[1])};${v}++){`);pila.push({t:"for"})}
+          else avisos.push(`No entendí la repetición «${t}». Probá: repetir 5 veces, o: para siempre`);break;
+        case"Naranja":
+          if(/^sino$/i.test(t)){if(pila.length&&pila[pila.length-1].t==="if")out.push("}else{");else avisos.push("Un «sino» sin «si». Lo ignoré.")}
+          else{m=/^(?:si\s+)?(.+?)(?:\s+entonces)?$/i.exec(t);if(m&&m[1]){out.push(`if(${cond(m[1])}){`);pila.push({t:"if"})}else avisos.push("Un [Naranja] sin condición. Lo ignoré.")}break;
+        case"Celeste":
+          if(/^(teclado|toque|clic|click|mouse|mouse|pantalla)$/i.test(t))out.push("/* entrada: "+t+" */");
+          else if(m=/^(?:texto|escribir)\s+([A-Za-z_]\w*)$/i.exec(t))out.push(`${decl(m[1])}="";entradaTexto(function(v){${nom(m[1])}=v});`);
+          else avisos.push(`No entendí la entrada «${t}». Probá: teclado, toque, mouse o texto nombre`);break;
+        case"Rojo":
+          if(/^(?:detener|parar|terminar)\s+todo$/i.test(t))out.push("detener();");
+          else if(pila.length){const b2=pila.pop();out.push(b2.t==="loop"?"};":"}")}
+          else avisos.push("Un [Rojo] sin nada abierto. Lo ignoré.");break;
+      }
+    }
+    while(pila.length){const b2=pila.pop();out.push(b2.t==="loop"?"};":"}");avisos.push("Faltó un [Rojo] para cerrar un bloque. Lo cerré yo.")}
+    const js="function programa(){\n"+(vars.size?"let "+[...vars].join(",")+";\n":"")+out.join("\n")+"\n}";
+    return{js,avisos};
+  }
+
+  /* ---------- 4) El proyecto completo (HTML que corre solo) ---------- */
+  const RUNTIME=`const W=480,H=320,cv=document.getElementById("c"),g=cv.getContext("2d");
+const COL={roj:"#e63946",azu:"#2a6fdb",ver:"#2fbf71",ama:"#ffd43b",nar:"#ff9f1c",vio:"#8a5cff",neg:"#111111",bla:"#ffffff",ros:"#ff6ad5",cel:"#6fe0ff",mar:"#8b5a2b",gri:"#8d8d99"};
+const sn=s=>String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const color=c=>COL[sn(c).slice(0,3)]||"#8a5cff";
+let formas=[],ultima=null,fijas=0,tecla="",toqueX=-1,toqueY=-1,mouseX=0,mouseY=0,clicPend=false,bg="#14102f",hud={},msg="",msgT=0,parado=false,__loop=null;
+function forma(t,c,s,txt){const f={t:sn(t),c:color(c),x:W/2,y:H/2,s:+s||60,txt:txt==null?"":String(txt)};formas.push(f);ultima=f;return f}
+function en(a,x,y){if(y===undefined){y=x;x=a;a=ultima}if(a){a.x=+x;a.y=+y}}
+function fondo(c){bg=color(c)}
+function decir(m){msg=String(m);msgT=200}
+function mostrar(n,v){hud[n]=v}
+function aleatorio(a,b){return Math.floor(a+Math.random()*(b-a+1))}
+function hora(){return new Date().toLocaleTimeString("es-AR")}
+function sonar(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),v=a.createGain();o.frequency.value=660;v.gain.value=.1;o.connect(v);v.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
+function caja(f){const h=f.t==="texto"?f.s*0.9:f.s;return{x:f.x-f.s/2,y:f.y-h/2,w:f.s,h:h}}
+function toca(a,b){if(!a||!b)return false;const A=caja(a),B=caja(b);return A.x<B.x+B.w&&A.x+A.w>B.x&&A.y<B.y+B.h&&A.y+A.h>B.y}
+function tocado(f){if(!clicPend||!f)return false;const q=caja(f);if(toqueX>=q.x&&toqueX<=q.x+q.w&&toqueY>=q.y&&toqueY<=q.y+q.h){clicPend=false;return true}return false}
+function detener(){parado=true;__loop=null}
+function entradaTexto(cb){const i=document.createElement("input");i.placeholder="Escribí acá…";i.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;padding:8px;border-radius:8px;border:2px solid #8a5cff;font:16px sans-serif";i.oninput=()=>cb(i.value);document.body.append(i)}
+function error(e){__loop=null;parado=true;msg="⚠️ "+(e&&e.message||e);msgT=99999}
+function estrella(f){g.beginPath();for(let i=0;i<10;i++){const r=i%2?f.s/4:f.s/2,a=-Math.PI/2+i*Math.PI/5;g.lineTo(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r)}g.closePath();g.fill()}
+function dibujar(){
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  for(const f of formas){g.fillStyle=f.c;
+    if(f.t==="circulo"){g.beginPath();g.arc(f.x,f.y,f.s/2,0,7);g.fill()}
+    else if(f.t==="cuadrado")g.fillRect(f.x-f.s/2,f.y-f.s/2,f.s,f.s);
+    else if(f.t==="rectangulo")g.fillRect(f.x-f.s/2,f.y-f.s/3,f.s,f.s*2/3);
+    else if(f.t==="triangulo"){g.beginPath();g.moveTo(f.x,f.y-f.s/2);g.lineTo(f.x+f.s/2,f.y+f.s/2);g.lineTo(f.x-f.s/2,f.y+f.s/2);g.closePath();g.fill()}
+    else if(f.t==="estrella")estrella(f);
+    else if(f.t==="texto"){g.font="bold "+f.s+"px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(f.txt,f.x,f.y)}}
+  g.font="bold 16px sans-serif";g.textAlign="left";g.textBaseline="top";g.fillStyle="#ffffff";
+  let y=8;for(const k in hud){g.fillText(k+": "+hud[k],10,y);y+=22}
+  if(msgT>0){msgT--;g.textAlign="center";g.textBaseline="bottom";g.fillStyle="#ffd98a";g.fillText(msg,W/2,H-10)}
+}
+function cuadro(){if(__loop){formas.length=fijas;try{__loop()}catch(e){error(e)}}dibujar();requestAnimationFrame(cuadro)}
+addEventListener("keydown",e=>{tecla=e.key;if(e.key.indexOf("Arrow")===0||e.key===" ")e.preventDefault()});
+addEventListener("keyup",e=>{if(tecla===e.key)tecla=""});
+function punto(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.addEventListener("pointerdown",e=>{const p=punto(e);toqueX=p[0];toqueY=p[1];clicPend=true;window.focus()});
+cv.addEventListener("pointermove",e=>{const p=punto(e);mouseX=p[0];mouseY=p[1]});
+`;
+  function htmlProyecto(js,titulo){
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+String(titulo||"Frankers Code").replace(/[<>&]/g,"")+'</title>'+
+      '<style>html,body{margin:0;height:100%;background:#14102f;display:flex;align-items:center;justify-content:center;font-family:sans-serif}canvas{width:min(100vw,480px);max-width:100%;max-height:100vh;height:auto;border-radius:12px;touch-action:none;outline:none}</style></head><body>'+
+      '<canvas id="c" width="480" height="320" tabindex="0"></canvas><script>\n'+RUNTIME+js+'\ntry{programa()}catch(e){error(e)}\ncuadro();\n<\/script></body></html>';
+  }
+
+  /* ---------- 5) Frankers arma el programa de bloques cuando le pedís código ---------- */
+  const COL_NL={rojo:"roj",roja:"roj",azul:"azu",verde:"ver",amarillo:"ama",amarilla:"ama",naranja:"nar",violeta:"vio",morado:"vio",negro:"neg",negra:"neg",blanco:"bla",blanca:"bla",rosa:"ros",celeste:"cel",marron:"mar",gris:"gri"};
+  const FORMA_NL={circulo:"círculo",circulos:"círculo",pelota:"círculo",bola:"círculo",cuadrado:"cuadrado",cuadrados:"cuadrado",rectangulo:"rectángulo",triangulo:"triángulo",triangulos:"triángulo",estrella:"estrella",estrellas:"estrella"};
+  function receta(p){
+    const t=norm(p),pal=t.split(/[^a-zñ0-9]+/).filter(Boolean);
+    const fondoC=(/fondo (\w+)/.exec(t)||[])[1],colF=fondoC&&COL_NL[fondoC];
+    const colDe=w=>COL_NL[w]||COL_NL[w.replace(/(es|s)$/,"")]||COL_NL[w.replace(/s$/,"")];
+    const cols=pal.filter(w=>colDe(w)&&w!==fondoC).map(colDe);
+    const formas=pal.filter(w=>FORMA_NL[w]).map(w=>FORMA_NL[w]);
+    const col=cols[0]||azar(["roj","azu","ver","ama","nar","vio","ros"]),forma=formas[0]||"círculo";
+    const fondoL=colF?`[Violeta] fondo "${colF}" [fin Violeta]\n`:"";
+    if(/estrellas|cielo|noche/.test(t)&&!/(1|una) estrella\b/.test(t))
+      return `[Violeta] fondo "neg" [fin Violeta]\n[Amarillo] repetir 60 veces [fin Amarillo]\n[Verde] estrella 14 "ama" [fin Verde]\n[Negro] en X aleatorio(10,470) Y aleatorio(10,310) pixeles [fin Negro]\n[Rojo] fin [fin Rojo]`;
+    if(/contador|boton|clic|click|tocar|tocame/.test(t))
+      return `${fondoL}[Azul] puntos = 0 [fin Azul]\n[Celeste] toque [fin Celeste]\n[Verde] ${forma} 110 "${col}" como boton [fin Verde]\n[Negro] en X 240 Y 170 pixeles [fin Negro]\n[Amarillo] para siempre [fin Amarillo]\n[Naranja] si tocado(boton) entonces [fin Naranja]\n[Violeta] sumar puntos 1 [fin Violeta]\n[Violeta] sonar [fin Violeta]\n[Rojo] fin [fin Rojo]\n[Violeta] mostrar puntos [fin Violeta]\n[Rojo] fin [fin Rojo]`;
+    if(/juego|flechas|atrapar|moneda|teclado/.test(t))
+      return `${fondoL}[Azul] puntos = 0 [fin Azul]\n[Azul] x = 240 [fin Azul]\n[Azul] y = 220 [fin Azul]\n[Verde] círculo 26 "ama" como moneda [fin Verde]\n[Negro] en X 100 Y 100 pixeles [fin Negro]\n[Verde] ${forma==="círculo"?"cuadrado":forma} 44 "${col}" como jugador [fin Verde]\n[Celeste] teclado [fin Celeste]\n[Amarillo] para siempre [fin Amarillo]\n[Naranja] si tecla == "ArrowLeft" entonces [fin Naranja]\n[Violeta] x = x - 5 [fin Violeta]\n[Rojo] fin [fin Rojo]\n[Naranja] si tecla == "ArrowRight" entonces [fin Naranja]\n[Violeta] x = x + 5 [fin Violeta]\n[Rojo] fin [fin Rojo]\n[Naranja] si tecla == "ArrowUp" entonces [fin Naranja]\n[Violeta] y = y - 5 [fin Violeta]\n[Rojo] fin [fin Rojo]\n[Naranja] si tecla == "ArrowDown" entonces [fin Naranja]\n[Violeta] y = y + 5 [fin Violeta]\n[Rojo] fin [fin Rojo]\n[Negro] jugador en X x Y y pixeles [fin Negro]\n[Naranja] si toca(jugador, moneda) entonces [fin Naranja]\n[Violeta] sumar puntos 1 [fin Violeta]\n[Violeta] sonar [fin Violeta]\n[Negro] moneda en X aleatorio(20,460) Y aleatorio(20,300) pixeles [fin Negro]\n[Rojo] fin [fin Rojo]\n[Violeta] mostrar puntos [fin Violeta]\n[Rojo] fin [fin Rojo]`;
+    if(/mueva|mover|rebot|pelota|rebota|animacion|animad/.test(t))
+      return `${fondoL}[Azul] x = 60 [fin Azul]\n[Azul] y = 60 [fin Azul]\n[Azul] vx = 3 [fin Azul]\n[Azul] vy = 2 [fin Azul]\n[Verde] ${forma} 44 "${col}" [fin Verde]\n[Amarillo] para siempre [fin Amarillo]\n[Violeta] x = x + vx [fin Violeta]\n[Violeta] y = y + vy [fin Violeta]\n[Naranja] si x > 458 o x < 22 entonces [fin Naranja]\n[Violeta] vx = 0 - vx [fin Violeta]\n[Rojo] fin [fin Rojo]\n[Naranja] si y > 298 o y < 22 entonces [fin Naranja]\n[Violeta] vy = 0 - vy [fin Violeta]\n[Rojo] fin [fin Rojo]\n[Negro] en X x Y y pixeles [fin Negro]\n[Rojo] fin [fin Rojo]`;
+    if(/reloj|hora/.test(t))
+      return `[Violeta] fondo "neg" [fin Violeta]\n[Amarillo] para siempre [fin Amarillo]\n[Verde] texto hora() "bla" 56 [fin Verde]\n[Negro] en X 240 Y 160 pixeles [fin Negro]\n[Rojo] fin [fin Rojo]`;
+    const dice=(/que diga ["“]?([^"”]+?)["”]?(?:\s+en\s|$|\.)/i.exec(String(p))||[])[1];
+    const n=Math.max(1,Math.min(6,+((/(\d+)\s+(?:circulos|cuadrados|triangulos|estrellas|formas)/.exec(t)||[])[1]||(formas.length||1))));
+    if(/\b(\d+)\s+(circulos|cuadrados|triangulos|estrellas)\b/.test(t)){const f=formas[0]||"círculo";
+      return `${fondoL}[Amarillo] repetir ${n} veces [fin Amarillo]\n[Verde] ${f} 50 "${col}" [fin Verde]\n[Negro] en X 60+i*${Math.floor(360/Math.max(1,n))} Y 160 pixeles [fin Negro]\n[Rojo] fin [fin Rojo]`}
+    let s=fondoL;
+    const lista=formas.length?formas:["círculo"];
+    lista.slice(0,6).forEach((f,i,a)=>{const c=cols[i]||cols[0]||col;s+=`[Verde] ${f} 70 "${c}" [fin Verde]\n[Negro] en X ${Math.round(480*(i+1)/(a.length+1))} Y 160 pixeles [fin Negro]\n`});
+    if(dice)s+=`[Verde] texto "${dice}" "${cols[0]||"bla"}" 34 [fin Verde]\n[Negro] en X 240 Y 40 pixeles [fin Negro]\n`;
+    else if(!formas.length)s+=`[Verde] texto "¡Hola!" "bla" 44 [fin Verde]\n[Negro] en X 240 Y 60 pixeles [fin Negro]\n`;
+    return s.trim();
+  }
+
+  /* ---------- 6) Frankers sabe explicar el lenguaje ---------- */
+  function ayudaDe(m){
+    const t=norm(m);
+    if(!/(que hace|para que sirve|como funciona|que es|que significa|explic|decime|contame|para que es)/.test(t))return null;
+    if(/frankers code|lenguaje de bloques|bloques de colores/.test(t)&&!/bloque (naranja|violeta|azul|verde|negro|amarillo|rojo|celeste)/.test(t))
+      return "Frankers Code es un lenguaje de bloques de colores para armar pequeños juegos y dibujos. "+TODO+" Los colores son: "+Object.keys(COLORES).filter(k=>k!=="Violeta claro").map(k=>COLORES[k].sq+" "+k).join(", ")+". Pedime un código y lo traduzco a HTML, CSS y JavaScript.";
+    const c=/\b(violeta clara?|naranja|violeta|azul|verde|negro|amarillo|rojo|celeste)\b/.exec(t);
+    if(!c||!/(bloque|color|codigo|frankers code)/.test(t)&&!/^(que (hace|es)|para que sirve|como funciona) (el|la) (violeta|naranja|azul|verde|negro|amarillo|rojo|celeste)/.test(t))return null;
+    const n=NOMBRES[c[1]],d=COLORES[n];
+    return `${d.sq} Bloque ${n}: ${d.desc} Ejemplo: ${d.ej}`;
+  }
+
+  /* ---------- 7) El cuadro decorado ---------- */
+  let caja=null,tm=null;
+  const sonido=n=>ok(()=>window.FrankersSonido.tic(n));
+  function cerrarCaja(){if(!caja)return;const c=caja;caja=null;c.classList.add("fxc-sale");setTimeout(()=>c.remove(),360)}
+  function abrir(o){
+    if(caja){caja.remove();caja=null}clearTimeout(tm);
+    const d=document.createElement("div");d.id="fxCode";
+    const e=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+    d.innerHTML='<div class="fxc-marco"><div class="fxc-dentro"><div class="fxc-cab"><span class="fxc-logo"><i></i><i></i></span><b>Frankers Code</b><small>'+e(o.titulo||"")+'</small><button class="fxc-x" title="Cerrar" aria-label="Cerrar">✕</button></div>'+
+      '<div class="fxc-tabs"><button data-t="p" class="on">▶ Proyecto</button><button data-t="b">🧩 Bloques</button><button data-t="h">&lt;/&gt; Código</button></div>'+
+      '<div class="fxc-cuerpo"><div class="fxc-pan on" data-p="p"><div class="fxc-pantalla"><iframe sandbox="allow-scripts" title="Proyecto de Frankers Code"></iframe></div></div><div class="fxc-pan" data-p="b"></div><div class="fxc-pan" data-p="h"><pre></pre></div></div>'+
+      '<div class="fxc-pie"><div class="fxc-avisos"></div><button class="fxc-reiniciar" title="Empezar de nuevo">↻ Reiniciar</button><button class="fxc-principal fxc-copiar">📋 Copiar código</button></div></div></div>';
+    ["12%|8%|0s","86%|22%|.7s","30%|-2%|1.3s","70%|-3%|1.9s"].forEach(s=>{const[x,y,z]=s.split("|");const c=document.createElement("i");c.className="fxc-chispa";c.textContent="✨";c.style.cssText=`left:${x};top:${y};animation-delay:${z}`;d.querySelector(".fxc-marco").append(c)});
+    const bl=d.querySelector('[data-p="b"]');
+    o.bloques.forEach((b,i)=>{const k=COLORES[b.n]||COLORES.Violeta,x=document.createElement("div");x.className="fxc-bloque";x.style.cssText=`--c:${k.hex};--t:${k.tx||"#1a1230"};--d:${i*80}ms`;
+      x.innerHTML="<em>"+k.sq+" "+e(b.n)+"</em><span>"+e(b.t)+"</span>";bl.append(x)});
+    d.querySelector("pre").textContent=o.html;
+    d.querySelector(".fxc-avisos").textContent=o.avisos.length?"🛠️ "+o.avisos.slice(0,3).join(" · "):"";
+    const ifr=d.querySelector("iframe");
+    d.querySelectorAll(".fxc-tabs button").forEach(b=>b.onclick=()=>{d.querySelectorAll(".fxc-tabs button").forEach(x=>x.classList.toggle("on",x===b));d.querySelectorAll(".fxc-pan").forEach(p=>p.classList.toggle("on",p.dataset.p===b.dataset.t));sonido(8)});
+    d.querySelector(".fxc-x").onclick=cerrarCaja;
+    d.querySelector(".fxc-reiniciar").onclick=()=>{ifr.srcdoc="";setTimeout(()=>ifr.srcdoc=o.html,40);sonido(5)};
+    d.querySelector(".fxc-copiar").onclick=async e2=>{const bt=e2.currentTarget;try{await navigator.clipboard.writeText(o.html)}catch(x){const a=document.createElement("textarea");a.value=o.html;document.body.append(a);a.select();ok(()=>document.execCommand("copy"));a.remove()}bt.textContent="✅ Copiado";setTimeout(()=>bt.textContent="📋 Copiar código",1500)};
+    document.body.append(d);caja=d;
+    tm=setTimeout(()=>{ifr.srcdoc=o.html},650);
+    o.bloques.slice(0,14).forEach((b,i)=>setTimeout(()=>sonido(i),500+i*80));
+    return d;
+  }
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&caja)cerrarCaja()});
+  // el cuadro viejito de antes (de cerebro.js) se esconde: ahora lo reemplaza este
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.id==="frankersCodigo")n.remove()}).observe(document.body,{childList:true});
+
+  /* ---------- 8) Cuándo se activa ---------- */
+  const reProg=/\[\s*(?:violeta claro|naranja|celeste|violeta|azul|verde|negro|amarillo|rojo)\s*\][\s\S]*?\[\s*fin\s/i;
+  const reHTML=/<\s*(?:html|canvas|script|body|div|button|h1|style)\b/i;
+  function pideCodigo(m){
+    const t=norm(m);
+    return /\b(codigo|programa|juego|app|animacion|html|javascript)\b/.test(t)&&/\b(hace|haz|crea|crear|arma|armar|escribi|escribe|dame|quiero|necesito|genera|haceme|armame|creame|programame|dibuja|dibujame)/.test(t)||/^(codigo|programa) (de|para)\b/.test(t)||/\bprogramame\b/.test(t);
+  }
+  const quiere=m=>{m=String(m||"");return reProg.test(m)||(reHTML.test(m)&&m.length>20)||pideCodigo(m)||!!ayudaDe(m)};
+  function proyecto(fuente,titulo){
+    const {bloques,avisos}=leer(fuente),c=compilar(bloques);
+    const html=htmlProyecto(c.js,titulo);
+    abrir({titulo,bloques,avisos:[...avisos,...c.avisos],html});
+    return{n:bloques.length,avisos:avisos.length+c.avisos.length};
+  }
+  function respuesta(m){ // lo que contesta Frankers (y abre el cuadro si hace falta)
+    m=String(m||"");
+    if(reProg.test(m)){const r=proyecto(m,"Tu programa");return `¡Listo! Traduje tus bloques a código y armé el proyecto ✨${r.avisos?` Arreglé ${r.avisos} cosa${r.avisos>1?"s":""} que faltaban.`:""} Mirá el cuadro.`}
+    if(reHTML.test(m)&&m.length>20){abrir({titulo:"Tu código",bloques:[],avisos:[],html:/<html/i.test(m)?m:'<!doctype html><meta charset="utf-8">'+m});return "¡Listo! Corrí tu código en el cuadro. Si algo falla, copialo y decime qué esperabas."}
+    if(pideCodigo(m)){proyecto(receta(m),m.replace(/\s+/g," ").slice(0,48));return "¡Listo! Armé tu proyecto con bloques de colores y lo traduje a código. Mirá el cuadro 🧩"}
+    return ayudaDe(m);
+  }
+
+  /* ---------- 9) Enchufar al chat ---------- */
+  function mio(t){
+    if(!quiere(t))return false;
+    const r=respuesta(t);if(!r)return false;
+    ok(()=>agregar({de:"yo",texto:String(t).trim()}));
+    setTimeout(()=>ok(()=>agregar({de:"frankers",texto:r})),400);
+    return true;
+  }
+  // se escucha antes que todo lo demás, así el cuadro viejo de cerebro.js no se mete
+  addEventListener("keydown",e=>{const i=e.target;if(e.key!=="Enter"||e.shiftKey||e.isComposing||!i||i.id!=="entrada")return;const t=i.value;if(!quiere(t))return;e.stopImmediatePropagation();e.preventDefault();i.value="";mio(t)},true);
+  addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#btnEnviar");if(!b)return;const i=document.getElementById("entrada");if(!i)return;const t=i.value;if(!quiere(t))return;e.stopImmediatePropagation();e.preventDefault();i.value="";mio(t)},true);
+  function envolverEnviar(){
+    if(window.__codeListo)return true;
+    if(!window.__frankersExtra||typeof window.enviar!=="function")return false;
+    window.__codeListo=true;const previo=window.enviar;
+    window.enviar=function(t){if(mio(t))return Promise.resolve();return previo.apply(this,arguments)};
+    return true;
+  }
+  function ensenar(){ // una sola vez: le enseño al cerebro qué hace cada color
+    if(ok(()=>localStorage.getItem("frankers_code_v1")))return true;
+    if(typeof ok(()=>aprenderDeAPoco)!=="function"||!window.FrankersCerebro)return false;
+    const tx=[];for(const [n,d] of Object.entries(COLORES))for(const q of [`qué hace el bloque ${n.toLowerCase()}`,`para qué sirve el bloque ${n.toLowerCase()}`,`cómo funciona el bloque ${n.toLowerCase()}`])tx.push(FrankersCerebro.charla(q,`Bloque ${n}: ${d.desc}`));
+    tx.push(FrankersCerebro.charla("qué es frankers code","Frankers Code es un lenguaje de bloques de colores para armar pequeños juegos y dibujos."));
+    ok(()=>Promise.resolve(aprenderDeAPoco(conRepaso(tx.concat(tx)),{tasa:0.01})).catch(()=>{}));
+    ok(()=>localStorage.setItem("frankers_code_v1","1"));return true;
+  }
+  const r=setInterval(()=>{const a=envolverEnviar(),c=ensenar();if(a&&c)clearInterval(r)},400);setTimeout(()=>clearInterval(r),30000);
+  window.FrankersCode={leer,compilar,htmlProyecto,receta,ayudaDe,abrir,proyecto,COLORES,respuesta,quiere};
+})();
+</script>
 </body>
 </html>
 
