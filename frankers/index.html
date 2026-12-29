@@ -5275,22 +5275,6 @@ html.fx-baja .sugerencias{display:none}
   window.FrankersTurboIA={rellenar,estado:()=>est,generar:{significado,frase,cuenta,general,analizar},medir,perdidasCPU,perdidasGPU,WGSL,mezcla:MEZCLA,dominio:()=>dom};
 })();
 </script>
-  <!-- Capas suaves para atardecer y noche -->
-<div id="filtro-atardecer" aria-hidden="true"></div>
-<div id="fondo-estrellas" aria-hidden="true"></div>
-
-<style>
-  #filtro-atardecer,
-  #fondo-estrellas {
-    position: fixed;
-    inset: 0;
-    pointer-events: none; /* Para poder hacer clic en botones y escribir normal */
-    opacity: 0;
-    transition: opacity 4s ease; /* Cambio lento y suave (4 segundos) */
-    z-index: 1; /* Ajustá este número si tapa algo o si querés que quede detrás */
-  }
-
-</script>
   <!-- Capas exactas de tus imágenes para tarde y noche -->
 <img id="capa-tarde" src="TU_IMAGEN_TARDE.jpg" alt="" aria-hidden="true" />
 <img id="capa-noche" src="TU_IMAGEN_NOCHE.jpg" alt="" aria-hidden="true" />
