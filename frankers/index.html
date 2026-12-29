@@ -5553,6 +5553,232 @@ html.fx-baja .sugerencias{display:none}
   actualizarAmbientePorHora();
   setInterval(actualizarAmbientePorHora, 60000);
 </script>
+  <style>
+  /* Botoncito chiquito y discreto abajo a la derecha */
+  #btn-temas-frankers {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 9999;
+    padding: 5px 10px;
+    font-size: 11px;
+    line-height: 1.2;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(15, 18, 30, 0.45);
+    color: rgba(240, 244, 255, 0.65);
+    opacity: 0.45;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  #btn-temas-frankers:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+
+  #menu-temas-frankers {
+    position: fixed;
+    right: 12px;
+    bottom: 42px;
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 12px;
+    background: rgba(14, 17, 28, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  #menu-temas-frankers.abierto {
+    display: flex;
+  }
+
+  #menu-temas-frankers button {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f3f6ff;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* ================= MAÑANA ================= */
+  body.tema-manana,
+  body.tema-manana main,
+  body.tema-manana section,
+  body.tema-manana aside,
+  body.tema-manana nav,
+  body.tema-manana header,
+  body.tema-manana footer {
+    background-color: #0b0d12 !important;
+    color: #cfd6e6 !important;
+    border-color: #1f2433 !important;
+    box-shadow: none !important;
+  }
+
+  body.tema-manana button:not(#btn-temas-frankers):not(#menu-temas-frankers button),
+  body.tema-manana [role="button"],
+  body.tema-manana a,
+  body.tema-manana input,
+  body.tema-manana textarea {
+    background-color: #161b26 !important;
+    background-image: none !important;
+    color: #dde3f0 !important;
+    border-color: #2b3347 !important;
+    box-shadow: none !important;
+  }
+
+  /* ================= MEDIODÍA (CELESTES DEGRADADOS) ================= */
+  body.tema-mediodia,
+  body.tema-mediodia main,
+  body.tema-mediodia section {
+    background-color: #0b192c !important;
+    color: #eef9ff !important;
+  }
+
+  body.tema-mediodia aside,
+  body.tema-mediodia nav,
+  body.tema-mediodia header,
+  body.tema-mediodia footer {
+    background-color: #0f243d !important;
+    color: #e6f6ff !important;
+    border-color: rgba(125, 211, 252, 0.25) !important;
+  }
+
+  body.tema-mediodia button:not(#btn-temas-frankers):not(#menu-temas-frankers button),
+  body.tema-mediodia [role="button"],
+  body.tema-mediodia a {
+    background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+    color: #ffffff !important;
+    border-color: #7dd3fc !important;
+  }
+
+  /* ================= TARDE (DEGRADADO NARANJA-ROSADO Y ROJIZO) ================= */
+  body.tema-tarde,
+  body.tema-tarde main,
+  body.tema-tarde section {
+    background-color: #160703 !important;
+    color: #ffebd9 !important;
+  }
+
+  body.tema-tarde aside,
+  body.tema-tarde nav,
+  body.tema-tarde header,
+  body.tema-tarde footer {
+    background-color: #260b04 !important;
+    color: #ffd8be !important;
+    border-color: #8a250a !important;
+  }
+
+  body.tema-tarde button:not(#btn-temas-frankers):not(#menu-temas-frankers button),
+  body.tema-tarde [role="button"],
+  body.tema-tarde a,
+  body.tema-tarde button:not(#btn-temas-frankers):not(#menu-temas-frankers button) *,
+  body.tema-tarde [role="button"] *,
+  body.tema-tarde a * {
+    background-image: linear-gradient(90deg, #ff9f43, #ff6b6b, #ff5e9c) !important;
+    color: #1f0903 !important;
+    border-color: #ff9e44 !important;
+  }
+
+  body.tema-tarde .logo,
+  body.tema-tarde [class*="logo"],
+  body.tema-tarde img[alt*="Frankers"],
+  body.tema-tarde img[alt*="logo"] {
+    background-image: linear-gradient(135deg, #ff7b00, #d62828) !important;
+    filter: hue-rotate(-25deg) saturate(1.45) !important;
+  }
+
+  /* ================= NOCHE (OSCURA CON BRILLOS SUAVES) ================= */
+  body.tema-noche,
+  body.tema-noche main,
+  body.tema-noche section,
+  body.tema-noche aside,
+  body.tema-noche nav,
+  body.tema-noche header,
+  body.tema-noche footer {
+    background-color: #070912 !important;
+    color: #e6ecff !important;
+    border-color: rgba(180, 210, 255, 0.12) !important;
+  }
+
+  body.tema-noche button:not(#btn-temas-frankers):not(#menu-temas-frankers button),
+  body.tema-noche [role="button"],
+  body.tema-noche a,
+  body.tema-noche input,
+  body.tema-noche textarea {
+    background-color: #101526 !important;
+    color: #f4f7ff !important;
+    border-color: rgba(210, 228, 255, 0.25) !important;
+    box-shadow:
+      0 0 10px rgba(255, 255, 255, 0.14),
+      0 0 26px rgba(150, 195, 255, 0.08),
+      0 0 48px rgba(150, 195, 255, 0.03) !important;
+  }
+
+  body.tema-noche svg,
+  body.tema-noche img {
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.28))
+            drop-shadow(0 0 18px rgba(170, 210, 255, 0.12)) !important;
+  }
+</style>
+
+<button id="btn-temas-frankers" type="button" title="Elegir tema">Temas ☀️</button>
+<div id="menu-temas-frankers">
+  <button type="button" data-tema="auto">🕒 Automático</button>
+  <button type="button" data-tema="manana">🌅 Mañana</button>
+  <button type="button" data-tema="mediodia">🌤️ Mediodía</button>
+  <button type="button" data-tema="tarde">🌇 Tarde</button>
+  <button type="button" data-tema="noche">🌙 Noche</button>
+</div>
+
+<script>
+  (function () {
+    const CLAVES_TEMA = ["tema-manana", "tema-mediodia", "tema-tarde", "tema-noche"];
+    const btn = document.getElementById("btn-temas-frankers");
+    const menu = document.getElementById("menu-temas-frankers");
+    let modoElegido = localStorage.getItem("frankers_tema_modo") || "auto";
+
+    function detectarTemaPorHora() {
+      const hora = new Date().getHours();
+      if (hora >= 6 && hora <= 11) return "tema-manana";
+      if (hora >= 12 && hora <= 15) return "tema-mediodia";
+      if (hora >= 16 && hora <= 20) return "tema-tarde";
+      return "tema-noche";
+    }
+
+    function aplicarTema() {
+      const claseActiva = modoElegido === "auto" ? detectarTemaPorHora() : "tema-" + modoElegido;
+      document.body.classList.remove(...CLAVES_TEMA);
+      document.body.classList.add(claseActiva);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.classList.toggle("abierto");
+    });
+
+    menu.querySelectorAll("button").forEach(function (opcion) {
+      opcion.addEventListener("click", function () {
+        modoElegido = opcion.getAttribute("data-tema");
+        localStorage.setItem("frankers_tema_modo", modoElegido);
+        aplicarTema();
+        menu.classList.remove("abierto");
+      });
+    });
+
+    document.addEventListener("click", function () {
+      menu.classList.remove("abierto");
+    });
+
+    aplicarTema();
+    setInterval(aplicarTema, 60000);
+  })();
+</script>
 </body>
 </html>
 
