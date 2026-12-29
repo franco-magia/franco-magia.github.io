@@ -5290,55 +5290,10 @@ html.fx-baja .sugerencias{display:none}
     z-index: 1; /* Ajustá este número si tapa algo o si querés que quede detrás */
   }
 
-  /* Degradado naranjita suave para el atardecer */
-  #filtro-atardecer {
-    background: radial-gradient(circle at top, rgba(255, 140, 66, 0.28), rgba(180, 65, 20, 0.22));
-    mix-blend-mode: screen;
-  }
-
-  /* Estrellitas para la noche (cambiá url(...) por tu imagen de estrellas si tenés una) */
-  #fondo-estrellas {
-    background-color: rgba(12, 16, 48, 0.55);
-    background-image:
-      radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
-      radial-gradient(2px 2px at 90px 70px, #ffe8a3, transparent),
-      radial-gradient(1.5px 1.5px at 160px 120px, #ffffff, transparent),
-      radial-gradient(2px 2px at 240px 50px, #cfe2ff, transparent);
-    background-size: 260px 160px;
-  }
-
-  /* Clases que activa el código según la hora */
-  body.momento-atardecer #filtro-atardecer {
-    opacity: 1;
-  }
-
-  body.momento-noche #fondo-estrellas {
-    opacity: 1;
-  }
-</style>
-
-<script>
-  function actualizarAmbientePorHora() {
-    const hora = new Date().getHours();
-    const body = document.body;
-
-    body.classList.remove("momento-atardecer", "momento-noche");
-
-    // Mañana y mediodía: 06:00 a 16:59 -> queda limpio con tu diseño original
-    if (hora >= 17 && hora < 20) {
-      body.classList.add("momento-atardecer");
-    } else if (hora >= 20 || hora < 6) {
-      body.classList.add("momento-noche");
-    }
-  }
-
-  actualizarAmbientePorHora();
-  // Revisa cada 1 minuto por si cambia la franja horaria mientras la página está abierta
-  setInterval(actualizarAmbientePorHora, 60000);
 </script>
-  <!-- Capas suaves para atardecer y noche -->
-<div id="filtro-atardecer" aria-hidden="true"></div>
-<div id="fondo-estrellas" aria-hidden="true"></div>
+  <!-- Capas exactas de tus imágenes para tarde y noche -->
+<img id="capa-tarde" src="TU_IMAGEN_TARDE.jpg" alt="" aria-hidden="true" />
+<img id="capa-noche" src="TU_IMAGEN_NOCHE.jpg" alt="" aria-hidden="true" />
 
 <!-- Botón chiquitito abajo a la izquierda y menú de temas -->
 <div id="selector-temas-wrap">
@@ -5351,40 +5306,27 @@ html.fx-baja .sugerencias{display:none}
 </div>
 
 <style>
-  #filtro-atardecer,
-  #fondo-estrellas {
+  #capa-tarde,
+  #capa-noche {
     position: fixed;
     inset: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
     pointer-events: none;
     opacity: 0;
     transition: opacity 4s ease;
-    z-index: 1;
+    z-index: 9000;
   }
 
-  #filtro-atardecer {
-    background: radial-gradient(circle at top, rgba(255, 140, 66, 0.28), rgba(180, 65, 20, 0.22));
-    mix-blend-mode: screen;
-  }
-
-  #fondo-estrellas {
-    background-color: rgba(12, 16, 48, 0.55);
-    background-image:
-      radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
-      radial-gradient(2px 2px at 90px 70px, #ffe8a3, transparent),
-      radial-gradient(1.5px 1.5px at 160px 120px, #ffffff, transparent),
-      radial-gradient(2px 2px at 240px 50px, #cfe2ff, transparent);
-    background-size: 260px 160px;
-  }
-
-  body.momento-atardecer #filtro-atardecer {
+  body.momento-atardecer #capa-tarde {
     opacity: 1;
   }
 
-  body.momento-noche #fondo-estrellas {
+  body.momento-noche #capa-noche {
     opacity: 1;
   }
 
-  /* Contenedor pegado abajo a la izquierda */
   #selector-temas-wrap {
     position: fixed;
     left: 10px;
@@ -5393,7 +5335,6 @@ html.fx-baja .sugerencias{display:none}
     font-family: sans-serif;
   }
 
-  /* Botón muy chiquito pero visible */
   #btn-temas {
     background: rgba(25, 25, 35, 0.85);
     color: #ffffff;
@@ -5410,7 +5351,6 @@ html.fx-baja .sugerencias{display:none}
     background: rgba(45, 45, 65, 0.95);
   }
 
-  /* Menú que aparece arriba del botón */
   #menu-temas {
     display: none;
     flex-direction: column;
@@ -5453,7 +5393,6 @@ html.fx-baja .sugerencias{display:none}
   const menuTemas = document.getElementById("menu-temas");
   const botonesTema = menuTemas.querySelectorAll("button[data-tema]");
 
-  // Si el usuario eligió un tema a mano, lo guardamos acá; si no, usa la hora
   let temaManual = null;
 
   function marcarBotonActivo(tema) {
@@ -5471,7 +5410,6 @@ html.fx-baja .sugerencias{display:none}
     } else if (tema === "noche") {
       body.classList.add("momento-noche");
     }
-    // Si es "normal", quedan los dos filtros apagados (opacity: 0)
 
     marcarBotonActivo(tema);
   }
@@ -5506,7 +5444,6 @@ html.fx-baja .sugerencias{display:none}
     });
   });
 
-  // Cierra el menú si hacés clic afuera
   document.addEventListener("click", () => {
     menuTemas.classList.remove("abierto");
     btnTemas.setAttribute("aria-expanded", "false");
