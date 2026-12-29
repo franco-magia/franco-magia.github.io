@@ -5275,6 +5275,165 @@ html.fx-baja .sugerencias{display:none}
   window.FrankersTurboIA={rellenar,estado:()=>est,generar:{significado,frase,cuenta,general,analizar},medir,perdidasCPU,perdidasGPU,WGSL,mezcla:MEZCLA,dominio:()=>dom};
 })();
 </script>
+  <style>
+  /* Fondo principal: naranja casi negro, bien sutil */
+  body.atardecer,
+  body.atardecer main,
+  body.atardecer section {
+    background-color: #140702 !important;
+    color: #ffe8d6 !important;
+  }
+
+  /* Barra lateral y barras superiores: naranja oscuro */
+  body.atardecer aside,
+  body.atardecer nav,
+  body.atardecer header,
+  body.atardecer footer {
+    background-color: #240c03 !important;
+    color: #ffd6b8 !important;
+    border-color: #7a2408 !important;
+  }
+
+  /* Todos los botones y lo que tienen adentro */
+  body.atardecer button,
+  body.atardecer [role="button"],
+  body.atardecer a,
+  body.atardecer button *,
+  body.atardecer [role="button"] *,
+  body.atardecer a * {
+    background-color: #9e2a0b !important;
+    background-image: linear-gradient(135deg, #ff6b00, #c92a2a) !important;
+    color: #fff5eb !important;
+    border-color: #ff8c1a !important;
+  }
+
+  /* Íconos SVG dentro de botones y barras */
+  body.atardecer svg,
+  body.atardecer svg path,
+  body.atardecer svg circle,
+  body.atardecer svg rect {
+    stroke: #ff9e2c !important;
+    fill: #d62828 !important;
+  }
+
+  /* Logo principal: degradado naranja y rojo */
+  body.atardecer .logo,
+  body.atardecer [class*="logo"],
+  body.atardecer img[alt*="Frankers"],
+  body.atardecer img[alt*="logo"],
+  body.atardecer img[class*="logo"] {
+    background: linear-gradient(135deg, #ff7b00, #d62828) !important;
+    filter: hue-rotate(-30deg) saturate(1.5) !important;
+    border-radius: 12px;
+  }
+
+  /* Cajas de texto y campos */
+  body.atardecer input,
+  body.atardecer textarea,
+  body.atardecer select {
+    background-color: #2b0e04 !important;
+    color: #fff3e6 !important;
+    border-color: #ff6b00 !important;
+  }
+</style>
+
+<script>
+  function aplicarAtardecer() {
+    const hora = new Date().getHours();
+    const esAtardecer = hora >= 18 && hora <= 20;
+    document.body.classList.toggle("atardecer", esAtardecer);
+  }
+
+  aplicarAtardecer();
+  setInterval(aplicarAtardecer, 60000);
+</script>
+  <style>
+  /* ================= MODO ATARDECER ================= */
+  body.atardecer,
+  body.atardecer main,
+  body.atardecer section {
+    background-color: #140702 !important;
+    color: #ffe8d6 !important;
+  }
+
+  body.atardecer aside,
+  body.atardecer nav,
+  body.atardecer header,
+  body.atardecer footer {
+    background-color: #240c03 !important;
+    color: #ffd6b8 !important;
+    border-color: #7a2408 !important;
+  }
+
+  body.atardecer button,
+  body.atardecer [role="button"],
+  body.atardecer a,
+  body.atardecer button *,
+  body.atardecer [role="button"] *,
+  body.atardecer a * {
+    background-color: #9e2a0b !important;
+    background-image: linear-gradient(135deg, #ff6b00, #c92a2a) !important;
+    color: #fff5eb !important;
+    border-color: #ff8c1a !important;
+  }
+
+  body.atardecer svg,
+  body.atardecer svg path,
+  body.atardecer svg circle,
+  body.atardecer svg rect {
+    stroke: #ff9e2c !important;
+    fill: #d62828 !important;
+  }
+
+  /* ================= MODO NOCHE TRANQUILA CON BRILLOS ================= */
+  body.noche,
+  body.noche main,
+  body.noche section,
+  body.noche aside,
+  body.noche nav,
+  body.noche header,
+  body.noche footer {
+    background-color: #070912 !important;
+    color: #e6ecff !important;
+    border-color: rgba(180, 210, 255, 0.12) !important;
+  }
+
+  /* Resplandor suave que se apaga con la distancia */
+  body.noche button,
+  body.noche [role="button"],
+  body.noche a,
+  body.noche input,
+  body.noche textarea {
+    background-color: #101526 !important;
+    color: #f4f7ff !important;
+    border-color: rgba(210, 228, 255, 0.25) !important;
+    box-shadow:
+      0 0 10px rgba(255, 255, 255, 0.14),
+      0 0 26px rgba(150, 195, 255, 0.08),
+      0 0 48px rgba(150, 195, 255, 0.03) !important;
+  }
+
+  /* Íconos dentro de su lugar con brillo suave alrededor */
+  body.noche svg,
+  body.noche img {
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.28))
+            drop-shadow(0 0 18px rgba(170, 210, 255, 0.12)) !important;
+  }
+</style>
+
+<script>
+  function actualizarAmbientePorHora() {
+    const hora = new Date().getHours();
+    const esAtardecer = hora >= 18 && hora <= 20;
+    const esNoche = hora >= 21 || hora <= 5;
+
+    document.body.classList.toggle("atardecer", esAtardecer);
+    document.body.classList.toggle("noche", esNoche);
+  }
+
+  actualizarAmbientePorHora();
+  setInterval(actualizarAmbientePorHora, 60000);
+</script>
 </body>
 </html>
 
