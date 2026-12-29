@@ -5336,6 +5336,185 @@ html.fx-baja .sugerencias{display:none}
   // Revisa cada 1 minuto por si cambia la franja horaria mientras la página está abierta
   setInterval(actualizarAmbientePorHora, 60000);
 </script>
+  <!-- Capas suaves para atardecer y noche -->
+<div id="filtro-atardecer" aria-hidden="true"></div>
+<div id="fondo-estrellas" aria-hidden="true"></div>
+
+<!-- Botón chiquitito abajo a la izquierda y menú de temas -->
+<div id="selector-temas-wrap">
+  <div id="menu-temas" role="menu" aria-label="Elegir tema">
+    <button type="button" data-tema="normal">Normal</button>
+    <button type="button" data-tema="tarde">Tarde</button>
+    <button type="button" data-tema="noche">Noche</button>
+  </div>
+  <button id="btn-temas" type="button" aria-expanded="false">temas</button>
+</div>
+
+<style>
+  #filtro-atardecer,
+  #fondo-estrellas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 4s ease;
+    z-index: 1;
+  }
+
+  #filtro-atardecer {
+    background: radial-gradient(circle at top, rgba(255, 140, 66, 0.28), rgba(180, 65, 20, 0.22));
+    mix-blend-mode: screen;
+  }
+
+  #fondo-estrellas {
+    background-color: rgba(12, 16, 48, 0.55);
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+      radial-gradient(2px 2px at 90px 70px, #ffe8a3, transparent),
+      radial-gradient(1.5px 1.5px at 160px 120px, #ffffff, transparent),
+      radial-gradient(2px 2px at 240px 50px, #cfe2ff, transparent);
+    background-size: 260px 160px;
+  }
+
+  body.momento-atardecer #filtro-atardecer {
+    opacity: 1;
+  }
+
+  body.momento-noche #fondo-estrellas {
+    opacity: 1;
+  }
+
+  /* Contenedor pegado abajo a la izquierda */
+  #selector-temas-wrap {
+    position: fixed;
+    left: 10px;
+    bottom: 10px;
+    z-index: 9999;
+    font-family: sans-serif;
+  }
+
+  /* Botón muy chiquito pero visible */
+  #btn-temas {
+    background: rgba(25, 25, 35, 0.85);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  #btn-temas:hover {
+    background: rgba(45, 45, 65, 0.95);
+  }
+
+  /* Menú que aparece arriba del botón */
+  #menu-temas {
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 5px;
+    background: rgba(20, 20, 30, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 7px;
+    padding: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  #menu-temas.abierto {
+    display: flex;
+  }
+
+  #menu-temas button {
+    background: transparent;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  #menu-temas button:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  #menu-temas button.activo {
+    background: rgba(255, 159, 67, 0.35);
+    font-weight: bold;
+  }
+</style>
+
+<script>
+  const btnTemas = document.getElementById("btn-temas");
+  const menuTemas = document.getElementById("menu-temas");
+  const botonesTema = menuTemas.querySelectorAll("button[data-tema]");
+
+  // Si el usuario eligió un tema a mano, lo guardamos acá; si no, usa la hora
+  let temaManual = null;
+
+  function marcarBotonActivo(tema) {
+    botonesTema.forEach((b) => {
+      b.classList.toggle("activo", b.dataset.tema === tema);
+    });
+  }
+
+  function aplicarTema(tema) {
+    const body = document.body;
+    body.classList.remove("momento-atardecer", "momento-noche");
+
+    if (tema === "tarde") {
+      body.classList.add("momento-atardecer");
+    } else if (tema === "noche") {
+      body.classList.add("momento-noche");
+    }
+    // Si es "normal", quedan los dos filtros apagados (opacity: 0)
+
+    marcarBotonActivo(tema);
+  }
+
+  function obtenerTemaPorHora() {
+    const hora = new Date().getHours();
+    if (hora >= 17 && hora < 20) return "tarde";
+    if (hora >= 20 || hora < 6) return "noche";
+    return "normal";
+  }
+
+  function actualizarAmbiente() {
+    if (temaManual) {
+      aplicarTema(temaManual);
+    } else {
+      aplicarTema(obtenerTemaPorHora());
+    }
+  }
+
+  btnTemas.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const estaAbierto = menuTemas.classList.toggle("abierto");
+    btnTemas.setAttribute("aria-expanded", String(estaAbierto));
+  });
+
+  botonesTema.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      temaManual = boton.dataset.tema;
+      aplicarTema(temaManual);
+      menuTemas.classList.remove("abierto");
+      btnTemas.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  // Cierra el menú si hacés clic afuera
+  document.addEventListener("click", () => {
+    menuTemas.classList.remove("abierto");
+    btnTemas.setAttribute("aria-expanded", "false");
+  });
+
+  actualizarAmbiente();
+  setInterval(actualizarAmbiente, 60000);
+</script>
 </body>
 </html>
 
