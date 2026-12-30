@@ -5604,6 +5604,69 @@ cv.addEventListener("pointermove",e=>{const p=punto(e);mouseX=p[0];mouseY=p[1]})
   window.FrankersCode={leer,compilar,htmlProyecto,receta,ayudaDe,abrir,proyecto,COLORES,respuesta,quiere};
 })();
 </script>
+  <style>
+/* ===== Temas por la hora: de celeste a naranja y rojo ===== */
+html[data-fxtema="tarde"]{--fondo:#2a1408;--fondo-2:#4a2410;--texto:#fff3e6;--suave:#e6c3a0;--celeste:#ffb020;--violeta:#ff8a3a;--lila:#ff6a3d;--degrade:linear-gradient(135deg,#ffd166,#ff9f1c 55%,#ff6a3d)}
+html[data-fxtema="atardecer"]{--fondo:#2b0a12;--fondo-2:#54151f;--texto:#fff0ea;--suave:#f0b8a8;--celeste:#ff9a3c;--violeta:#ff5a3d;--lila:#e63960;--degrade:linear-gradient(135deg,#ffb020,#ff5a3d 55%,#e63960)}
+#fxTop{position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:7px;padding:1px 9px;border-radius:999px;font:700 11px/16px "Nunito",system-ui,sans-serif;color:var(--texto,#fff);background:rgba(0,0,0,.35);pointer-events:none;white-space:nowrap}
+#fxTop .fxw{display:inline-flex;align-items:flex-end;gap:1.5px;height:11px}
+#fxTop .fxw i{width:3px;border-radius:1px;background:currentColor;opacity:.3}
+#fxTop .fxw i.on{opacity:1}
+#fxTemasBtn{position:fixed;right:4px;bottom:4px;z-index:9000;font:700 10px/1 "Nunito",system-ui,sans-serif;padding:3px 7px;border-radius:999px;border:1px solid var(--borde,rgba(255,255,255,.2));background:rgba(0,0,0,.35);color:var(--texto,#fff);opacity:.6;cursor:pointer}
+#fxTemasBtn:hover{opacity:1}
+#fxTemasMenu{position:fixed;right:4px;bottom:24px;z-index:9001;display:none;flex-direction:column;gap:3px;padding:6px;border-radius:12px;background:rgba(20,10,30,.94);border:1px solid var(--borde,rgba(255,255,255,.2));box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#fxTemasMenu.on{display:flex}
+#fxTemasMenu button{border:0;border-radius:8px;padding:5px 10px;font:700 11px "Nunito",system-ui,sans-serif;text-align:left;color:var(--texto,#fff);background:transparent;cursor:pointer}
+#fxTemasMenu button:hover,#fxTemasMenu button.sel{background:rgba(255,255,255,.14)}
+#fxTemaFlash{position:fixed;inset:0;z-index:8999;pointer-events:none;opacity:0;background:radial-gradient(120% 80% at 50% 100%,#ff9f1c,#e63960 60%,transparent)}
+#fxTemaFlash.on{animation:fxFlash 1s ease}
+@keyframes fxFlash{0%{opacity:0}30%{opacity:.4}100%{opacity:0}}
+</style>
+<script>
+/* ===== Hora y wifi arriba, y botón "Temas" abajo a la derecha ===== */
+(function(){
+  const ok=f=>{try{return f()}catch(e){return undefined}};
+  const H=document.documentElement,KEY="frankers_tema";
+  const OPC=[["auto","🕒 Automático"],["normal","🌌 Celeste"],["tarde","🧡 Tarde"],["atardecer","🌇 Atardecer"]];
+  const eleccion=()=>ok(()=>localStorage.getItem(KEY))||"auto";
+  function porHora(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=960&&m<1110?"tarde":m>=1110&&m<1230?"atardecer":"normal"}
+  let actual=null;
+  function aplicar(flash){
+    const e=eleccion(),t=e==="auto"?porHora():e;
+    if(t===actual)return;actual=t;
+    if(t==="normal")H.removeAttribute("data-fxtema");else H.setAttribute("data-fxtema",t);
+    if(flash&&t!=="normal"){fl.classList.remove("on");void fl.offsetWidth;fl.classList.add("on")}
+    [...menu.children].forEach(b=>b.classList.toggle("sel",b.dataset.v===e));
+  }
+  const fl=document.createElement("div");fl.id="fxTemaFlash";document.body.append(fl);
+  const btn=document.createElement("button");btn.id="fxTemasBtn";btn.type="button";btn.textContent="temas";btn.title="Cambiar los colores";
+  const menu=document.createElement("div");menu.id="fxTemasMenu";
+  OPC.forEach(([v,t])=>{const b=document.createElement("button");b.type="button";b.dataset.v=v;b.textContent=t;b.onclick=()=>{ok(()=>localStorage.setItem(KEY,v));actual=null;aplicar(true);menu.classList.remove("on")};menu.append(b)});
+  btn.onclick=e=>{e.stopPropagation();menu.classList.toggle("on")};
+  document.addEventListener("click",e=>{if(!menu.contains(e.target)&&e.target!==btn)menu.classList.remove("on")});
+  document.body.append(menu,btn);
+
+  /* arriba: hora y wifi (el navegador no mide la señal del wifi: se muestra la calidad de la conexión) */
+  const top=document.createElement("div");top.id="fxTop";
+  const hora=document.createElement("span"),wf=document.createElement("span");wf.className="fxw";
+  for(let i=1;i<=4;i++){const b=document.createElement("i");b.style.height=(3+i*2)+"px";wf.append(b)}
+  const wtxt=document.createElement("span");top.append(hora,wf,wtxt);document.body.append(top);
+  function barras(){
+    const c=navigator.connection||{};let n=4,txt="";
+    if(navigator.onLine===false){n=0;txt="sin wifi"}
+    else if(c.effectiveType){const t=c.effectiveType,v=c.downlink;n=t==="4g"?(v>=5?4:v>=1.5?3:2):t==="3g"?2:1;txt=(c.type==="wifi"?"wifi":t)+(v?" "+v+" Mb":"")}
+    else txt="conectado";
+    [...wf.children].forEach((b,i)=>b.classList.toggle("on",i<n));
+    wtxt.textContent=txt;top.title=n===0?"Sin conexión":"Calidad de la conexión: "+n+" de 4"+(c.rtt?" · "+c.rtt+" ms":"");
+  }
+  const reloj=()=>{hora.textContent=new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false})};
+  reloj();barras();aplicar(false);
+  setInterval(()=>{reloj();barras();aplicar(true)},15000);
+  addEventListener("online",barras);addEventListener("offline",barras);
+  ok(()=>navigator.connection.addEventListener("change",barras));
+  window.FrankersTemas={aplicar:()=>{actual=null;aplicar(true)},porHora};
+})();
+</script>
 </body>
 </html>
 
