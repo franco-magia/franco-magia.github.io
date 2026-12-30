@@ -5885,12 +5885,6 @@ if (/(hola|ja|\bsi\b|bien|gane|genial|vamos|yupi|te quiero)/.test(c)) return "fe
 return "sorpresa";
 }
 
-const reacciones = {
-felicidad: ["¡Uy, qué alegría! ", "¡Qué emoción! ", "¡Te noto re feliz! "],
-enojo: ["Uh, te noto enojado. Tranqui. ", "Epa, ¿qué pasó? ", "Respirá hondo, estoy acá. "],
-sorpresa: ["¡Wow! ", "¡Uh, qué grito! ", "¡Epa! "]
-};
-
 function revisar() {
 const campo = document.querySelector("textarea, input[type=text], input:not([type])");
 if (!campo || !campo.value.trim()) return;
